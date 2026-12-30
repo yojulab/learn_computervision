@@ -1,17 +1,27 @@
-"""ch01 Expert: Color spaces, Bilateral filter, CLAHE, Otsu & Adaptive thresholding."""
+"""ch01 Expert: RGB/BGR/Gray/HSV/CIE-LAB, 4 spatial filters, CLAHE, Otsu & Adaptive."""
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
 import numpy as np
 from pydantic import BaseModel, Field
-from scipy.ndimage import gaussian_filter, median_filter, uniform_filter
+from scipy.ndimage import gaussian_filter, median_filter, sobel, uniform_filter
 
+from shared.cv_backend import backend_name, save_comparison_grid
+from shared.dataset_hub import load_rgb_image
 from shared.env_config import measure_latency, print_report, seed_everything
 
 
 class PreprocessConfig(BaseModel):
     seed: int = 42
-    size: int = Field(default=96, ge=32, le=512)
+    image_path: str = "data/raw_8bit/pcb_uneven_light.png"
+    bilateral_radius: int = Field(default=2, ge=1, le=5)
     bilateral_sigma_spatial: float = Field(default=1.5, gt=0.0)
     bilateral_sigma_range: float = Field(default=25.0, gt=0.0)
     clahe_tiles: int = Field(default=4, ge=2, le=16)
@@ -20,58 +30,55 @@ class PreprocessConfig(BaseModel):
     adaptive_c: float = 5.0
 
 
-def synthesize_uneven_lighting(cfg: PreprocessConfig) -> np.ndarray:
-    rng = np.random.default_rng(cfg.seed)
-    h = w = cfg.size
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    gradient = 0.45 + 0.55 * (xx / max(w - 1, 1))
-    rgb = np.zeros((h, w, 3), dtype=np.float32)
-    rgb[..., 0] = 65.0 * gradient
-    rgb[..., 1] = 80.0 * gradient
-    rgb[..., 2] = 95.0 * gradient
-    mask = ((xx - w * 0.5) ** 2 + (yy - h * 0.5) ** 2) <= (w * 0.24) ** 2
-    rgb[mask] = np.array([220.0, 170.0, 90.0]) * gradient[mask, None]
-    rgb += rng.normal(0.0, 10.0, size=rgb.shape).astype(np.float32)
-    # Add sparse salt-and-pepper noise
-    sp = rng.random((h, w))
-    rgb[sp < 0.01] = 0.0
-    rgb[sp > 0.99] = 255.0
-    return np.clip(rgb, 0, 255).astype(np.uint8)
-
-
-def rgb_to_gray_and_hsv(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def rgb_to_gray_hsv_lab(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Convert uint8 RGB image to Gray, HSV (H:0..360, S/V:0..1), and CIE L*a*b*."""
     f = rgb.astype(np.float32) / 255.0
     gray = (0.299 * f[..., 0] + 0.587 * f[..., 1] + 0.114 * f[..., 2]) * 255.0
+
+    # HSV
     r, g, b = f[..., 0], f[..., 1], f[..., 2]
     cmax = np.maximum(np.maximum(r, g), b)
     cmin = np.minimum(np.minimum(r, g), b)
     delta = cmax - cmin
-
     h = np.zeros_like(cmax)
     nz = delta > 1e-6
-    mask_r = nz & (cmax == r)
-    mask_g = nz & (cmax == g)
-    mask_b = nz & (cmax == b)
-    h[mask_r] = (60.0 * ((g[mask_r] - b[mask_r]) / delta[mask_r])) % 360.0
-    h[mask_g] = 60.0 * (((b[mask_g] - r[mask_g]) / delta[mask_g]) + 2.0)
-    h[mask_b] = 60.0 * (((r[mask_b] - g[mask_b]) / delta[mask_b]) + 4.0)
+    h[nz & (cmax == r)] = (60.0 * ((g[nz & (cmax == r)] - b[nz & (cmax == r)]) / delta[nz & (cmax == r)])) % 360.0
+    h[nz & (cmax == g)] = 60.0 * (((b[nz & (cmax == g)] - r[nz & (cmax == g)]) / delta[nz & (cmax == g)]) + 2.0)
+    h[nz & (cmax == b)] = 60.0 * (((r[nz & (cmax == b)] - g[nz & (cmax == b)]) / delta[nz & (cmax == b)]) + 4.0)
     s = np.where(cmax > 1e-6, delta / np.maximum(cmax, 1e-6), 0.0)
-    v = cmax
-    hsv = np.stack([h, s, v], axis=-1)
-    return np.clip(gray, 0, 255).astype(np.float32), hsv
+    hsv = np.stack([h, s, cmax], axis=-1)
+
+    # sRGB -> linear RGB -> XYZ (D65) -> CIE L*a*b*
+    lin = np.where(f <= 0.04045, f / 12.92, ((f + 0.055) / 1.055) ** 2.4)
+    x = (0.4124564 * lin[..., 0] + 0.3575761 * lin[..., 1] + 0.1804375 * lin[..., 2]) / 0.95047
+    y = (0.2126729 * lin[..., 0] + 0.7151522 * lin[..., 1] + 0.0721750 * lin[..., 2]) / 1.00000
+    z = (0.0193339 * lin[..., 0] + 0.1191920 * lin[..., 1] + 0.9503041 * lin[..., 2]) / 1.08883
+
+    eps = 216.0 / 24389.0
+    kappa = 24389.0 / 27.0
+
+    def _f(t: np.ndarray) -> np.ndarray:
+        return np.where(t > eps, np.cbrt(t), (kappa * t + 16.0) / 116.0)
+
+    fx, fy, fz = _f(x), _f(y), _f(z)
+    l_star = 116.0 * fy - 16.0
+    a_star = 500.0 * (fx - fy)
+    b_star = 200.0 * (fy - fz)
+    lab = np.stack([l_star, a_star, b_star], axis=-1)
+    return np.clip(gray, 0, 255).astype(np.float32), hsv, lab
 
 
 def bilateral_filter_2d(
     img: np.ndarray, radius: int = 2, sigma_s: float = 1.5, sigma_r: float = 25.0
 ) -> np.ndarray:
-    """Vectorized bilateral filter using shifted window views."""
-    padded = np.pad(img.astype(np.float32), radius, mode="reflect")
-    h, w = img.shape
+    """Vectorized bilateral filter preserving sharp edges while smoothing noise."""
+    center = img.astype(np.float32)
+    padded = np.pad(center, radius, mode="reflect")
+    h, w = center.shape
     num = np.zeros((h, w), dtype=np.float32)
     den = np.zeros((h, w), dtype=np.float32)
     inv_s2 = 1.0 / (2.0 * sigma_s**2)
     inv_r2 = 1.0 / (2.0 * sigma_r**2)
-    center = img.astype(np.float32)
 
     for dy in range(-radius, radius + 1):
         for dx in range(-radius, radius + 1):
@@ -86,7 +93,6 @@ def bilateral_filter_2d(
 
 
 def clahe_enhance(gray: np.ndarray, tiles: int = 4, clip_limit: float = 2.0) -> np.ndarray:
-    """Tile-based Contrast Limited Adaptive Histogram Equalization."""
     u8 = np.clip(gray, 0, 255).astype(np.uint8)
     h, w = u8.shape
     out = np.zeros_like(u8)
@@ -125,43 +131,80 @@ def adaptive_mean_threshold(gray: np.ndarray, window: int = 15, c: float = 5.0) 
 
 def _psnr(ref: np.ndarray, est: np.ndarray) -> float:
     mse = float(np.mean((ref.astype(np.float32) - est.astype(np.float32)) ** 2))
-    if mse < 1e-9:
-        return 99.0
-    return float(20.0 * np.log10(255.0 / np.sqrt(mse)))
+    return 99.0 if mse < 1e-9 else float(20.0 * np.log10(255.0 / np.sqrt(mse)))
+
+
+def _edge_energy(img: np.ndarray) -> float:
+    gx = sobel(img.astype(np.float32), axis=1)
+    gy = sobel(img.astype(np.float32), axis=0)
+    return float(np.mean(np.hypot(gx, gy)))
+
+
+def _iou(a: np.ndarray, b: np.ndarray) -> float:
+    inter = float(np.sum((a > 0) & (b > 0)))
+    union = float(np.sum((a > 0) | (b > 0)))
+    return inter / max(union, 1.0)
 
 
 def run_expert(config: PreprocessConfig | None = None) -> dict:
     cfg = config or PreprocessConfig()
     seed_everything(cfg.seed)
     with measure_latency() as timer:
-        rgb = synthesize_uneven_lighting(cfg)
-        gray, hsv = rgb_to_gray_and_hsv(rgb)
-        med = median_filter(gray, size=3)
-        gauss = gaussian_filter(med, sigma=1.0)
-        bilat = bilateral_filter_2d(
-            med,
-            radius=2,
+        rgb = load_rgb_image(cfg.image_path)
+        gray, hsv, lab = rgb_to_gray_hsv_lab(rgb)
+        # HSV copper/gold solder pad color mask
+        solder_mask = (hsv[..., 0] >= 25.0) & (hsv[..., 0] <= 75.0) & (hsv[..., 1] >= 0.35)
+
+        mean_f = uniform_filter(gray, size=3)
+        med_f = median_filter(gray, size=3)
+        gauss_f = gaussian_filter(med_f, sigma=1.0)
+        bilat_f = bilateral_filter_2d(
+            med_f,
+            radius=cfg.bilateral_radius,
             sigma_s=cfg.bilateral_sigma_spatial,
             sigma_r=cfg.bilateral_sigma_range,
         )
-        clahe = clahe_enhance(bilat, tiles=cfg.clahe_tiles, clip_limit=cfg.clahe_clip_limit)
-        otsu_t, otsu_var = otsu_threshold_vec(clahe)
-        otsu_mask = (clahe >= otsu_t).astype(np.uint8)
-        adapt_mask = adaptive_mean_threshold(
-            clahe, window=cfg.adaptive_window, c=cfg.adaptive_c
+
+        # Compare HE vs CLAHE
+        hist, _ = np.histogram(bilat_f.ravel(), bins=256, range=(0, 256))
+        cdf = hist.cumsum().astype(np.float64)
+        cdf = (cdf - cdf.min()) / max(cdf.max() - cdf.min(), 1e-6)
+        he_img = np.clip(cdf[np.clip(bilat_f, 0, 255).astype(np.uint8)] * 255.0, 0, 255).astype(np.uint8)
+        clahe_img = clahe_enhance(bilat_f, tiles=cfg.clahe_tiles, clip_limit=cfg.clahe_clip_limit)
+
+        otsu_t, otsu_var = otsu_threshold_vec(clahe_img)
+        otsu_mask = (clahe_img >= otsu_t).astype(np.uint8)
+        adapt_mask = adaptive_mean_threshold(clahe_img, window=cfg.adaptive_window, c=cfg.adaptive_c)
+
+        out_path = save_comparison_grid(
+            [rgb, lab[..., 0] * 2.55, bilat_f, clahe_img, otsu_mask, adapt_mask],
+            ["Input RGB", "CIE L*", "Bilateral", "CLAHE", f"Otsu(t={otsu_t})", "Adaptive"],
+            "ch01_classic_preprocess.png",
         )
 
     return {
         "mode": "expert",
+        "backend": backend_name(),
+        "source_image": cfg.image_path,
         "image_shape": list(rgb.shape),
         "hsv_sat_mean": round(float(hsv[..., 1].mean()), 4),
-        "psnr_gauss_vs_bilat": round(_psnr(gauss, bilat), 3),
-        "raw_contrast_std": round(float(gray.std()), 3),
-        "clahe_contrast_std": round(float(clahe.std()), 3),
+        "lab_l_range": [round(float(lab[..., 0].min()), 2), round(float(lab[..., 0].max()), 2)],
+        "hsv_solder_mask_ratio": round(float(solder_mask.mean()), 4),
+        "filter_psnr_vs_median": {
+            "mean": round(_psnr(med_f, mean_f), 3),
+            "gaussian": round(_psnr(med_f, gauss_f), 3),
+            "bilateral": round(_psnr(med_f, bilat_f), 3),
+        },
+        "edge_preservation": {
+            "gaussian": round(_edge_energy(gauss_f), 3),
+            "bilateral": round(_edge_energy(bilat_f), 3),
+        },
+        "he_contrast_std": round(float(he_img.std()), 3),
+        "clahe_contrast_std": round(float(clahe_img.std()), 3),
         "otsu_threshold": otsu_t,
         "otsu_between_var": round(otsu_var, 3),
-        "otsu_fg_ratio": round(float(otsu_mask.mean()), 4),
-        "adaptive_fg_ratio": round(float(adapt_mask.mean()), 4),
+        "otsu_vs_adaptive_iou": round(_iou(otsu_mask, adapt_mask), 4),
+        "saved_preview": str(out_path.relative_to(_REPO_ROOT)),
         "latency_ms": round(timer.elapsed_ms, 3),
     }
 

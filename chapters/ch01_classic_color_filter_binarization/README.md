@@ -2,18 +2,23 @@
 
 ## 1. 단원 학습 목표 & 아키텍처 위치
 
-- RGB→Gray/HSV 색공간 변환, Gaussian/Median/Bilateral 필터링, HE/CLAHE 대비 향상, Otsu 및 적응형 이진화를 구현합니다.
-- 본 단원은 **오프라인 결정론 환경(`RANDOM_SEED=42`)** 에서 외부 API 키나 GPU 없이 즉시 실행·검증할 수 있도록 구성되어 있습니다.
-- `01_beginner.py`(핵심 원리 최소 구현) → `02_expert.py`(Pydantic 검증·정량 지표·실무 패턴) → `test_ch01.py`(자동 회귀 검증) 순서로 학습합니다.
+- 실제 산업 영상(`data/raw_8bit/pcb_uneven_light.png`)에서 **RGB/BGR/Gray/HSV/CIE LAB** 색공간 변환 및 HSV 마스킹을 구현합니다.
+- **평균·가우시안·미디언·양방향(Bilateral)** 4종 공간 필터의 노이즈 제거(PSNR)와 에지 보존성을 정량 비교합니다.
+- 불균일 조명 환경에서 **HE vs CLAHE**, **전역 Otsu vs 적응형 이진화**의 차이를 확인하고 비교 이미지를 저장합니다.
+
+| 트랙 구분 | 위치 | 대응 세션 | 핵심 기술 |
+| :--- | :--- | :--- | :--- |
+| **Stage A · 고전 기반** | `chapters/ch01_classic_color_filter_binarization/` | A1 · A2 · A3 | RGB/BGR/HSV/LAB, 4종 필터, HE/CLAHE, Otsu/Adaptive |
 
 ## 2. 아키텍처 / 파이프라인 다이어그램 (Mermaid)
 
 ```mermaid
 flowchart LR
-    IN["합성 RGB 영상"] --> CS["RGB to Gray / HSV"]
-    CS --> FL["Median / Gaussian / Bilateral"]
-    FL --> CE["HE / CLAHE"]
-    CE --> BN["Otsu / Adaptive 이진화"]
+    RAW["pcb_uneven_light.png (8-bit RGB)"] --> CS["RGB / BGR / Gray / HSV / CIE LAB"]
+    CS --> FL["Mean / Median / Gaussian / Bilateral"]
+    FL --> CE["HE vs CLAHE 대비 향상"]
+    CE --> BN["Otsu vs Adaptive 이진화"]
+    BN --> OUT["data/outputs/ch01_classic_preprocess.png"]
 ```
 
 ## 3. 디렉터리 및 소스 파일 구조
@@ -22,10 +27,10 @@ flowchart LR
 chapters/ch01_classic_color_filter_binarization/
 ├── __init__.py
 ├── README.md
-├── 01_beginner.py      # 핵심 개념 최소 동작 코드 (run_beginner)
-├── 02_expert.py        # 검증·정량 지표 포함 실무 코드 (run_expert)
-├── lab_minimal.ipynb   # 입문/심화 결과 비교 노트북
-└── test_ch01.py         # pytest 자동 검증
+├── 01_beginner.py      # 핵심 색공간/필터/Otsu 최소 구현
+├── 02_expert.py        # CIE-LAB·Bilateral·CLAHE·Adaptive 및 비교 PNG 저장
+├── lab_minimal.ipynb   # 입문/심화 결과 비교 최소 노트북 (4셀)
+└── test_ch01.py        # pytest 자동 검증
 ```
 
 ## 4. 실습 방식 & 실행 명령어
@@ -38,20 +43,22 @@ cd dockers && ./run.sh --profile app up -d
 ./run.sh exec app pytest chapters/ch01_classic_color_filter_binarization -v
 ```
 
-### 로컬 실행
+### 로컬 실행 (`PYTHONPATH` 불필요)
 ```bash
-PYTHONPATH=. python chapters/ch01_classic_color_filter_binarization/01_beginner.py
-PYTHONPATH=. python chapters/ch01_classic_color_filter_binarization/02_expert.py
-PYTHONPATH=. pytest chapters/ch01_classic_color_filter_binarization -v
+python chapters/ch01_classic_color_filter_binarization/01_beginner.py
+python chapters/ch01_classic_color_filter_binarization/02_expert.py
+pytest chapters/ch01_classic_color_filter_binarization -v
 ```
 
 ### AI CLI 추천 프롬프트
-1. `02_expert.py`의 Bilateral 필터 반경을 3으로 확장하고 PSNR 변화를 비교해줘.
-2. `clahe_enhance`에서 `clip_limit` 변화(1.5 vs 3.0)가 배경 노이즈 증폭에 미치는 영향을 설명해줘.
-3. 불균일 조명이 심한 입력에서 Otsu와 적응형 임계처리의 차이를 요약해줘.
+1. `02_expert.py`의 `bilateral_sigma_range`를 10, 25, 60으로 바꿨을 때 `edge_preservation` 변화를 표로 정리해줘.
+2. `rgb_to_gray_hsv_lab`의 HSV 마스크 범위를 조정해 PCB의 녹색 배경만 분리해줘.
+3. `data/outputs/ch01_classic_preprocess.png`에서 Otsu와 Adaptive 이진화의 좌측 암부 차이를 설명해줘.
 
 ## 5. 핵심 체크리스트 & 실무 팁
 
-- [x] 소금-후추(Salt & Pepper) 노이즈에는 Gaussian보다 Median 필터를 선적용합니다.
-- [x] CLAHE의 `clip_limit`이 과도하면 저대비 영역의 센서 노이즈가 증폭됩니다.
-- [x] 조명 구배가 존재하는 산업 영상에서는 전역 Otsu보다 적응형 이진화가 유리합니다.
+- [ ] `pcb_uneven_light.png`의 Salt & Pepper 노이즈에 Median 선적용 효과를 수치로 확인했는가?
+- [ ] Bilateral 필터의 에지 보존 지수가 Gaussian 필터보다 높게 유지됨을 확인했는가?
+- [ ] CIE `L*` 채널이 조명 강도와 색상(`a*`, `b*`)을 분리하는 이유를 설명할 수 있는가?
+
+> **💡 실무 팁 (Production Tip):** 조명 편차가 큰 제조 라인에서는 `RGB`에서 바로 임계값을 잡지 말고 `CIE LAB`의 `L*` 채널에 CLAHE를 적용한 뒤 적응형 이진화를 결합하면 검출 안정성이 크게 높아집니다.

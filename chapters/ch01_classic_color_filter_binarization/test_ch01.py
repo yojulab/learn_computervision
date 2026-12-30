@@ -1,5 +1,8 @@
-"""Tests for ch01_classic_color_filter_binarization."""
+"""Tests for ch01 classic color, filter, and binarization chapter."""
 
+from __future__ import annotations
+
+import sys
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
@@ -7,20 +10,26 @@ CH_DIR = Path(__file__).resolve().parent
 
 
 def _load(name: str):
-    spec = spec_from_file_location(name, CH_DIR / f"{name}.py")
+    spec = spec_from_file_location(f"ch01_{name}", CH_DIR / f"{name}.py")
     assert spec and spec.loader
     mod = module_from_spec(spec)
+    sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     return mod
 
 
-def test_beginner_and_expert():
-    b = _load("01_beginner").run_beginner()
-    e = _load("02_expert").run_expert()
-    assert isinstance(b, dict) and isinstance(e, dict)
-    assert 0 <= b["otsu_threshold"] <= 255
-    assert 0.0 < b["foreground_ratio"] < 1.0
-    assert 0 <= e["otsu_threshold"] <= 255
-    assert e["otsu_between_var"] > 0.0
-    assert e["latency_ms"] >= 0.0
-    assert 0.0 < e["adaptive_fg_ratio"] < 1.0
+def test_ch01_beginner() -> None:
+    res = _load("01_beginner").run_beginner()
+    assert res["mode"] == "beginner"
+    assert res["bgr_channel0_matches_rgb_blue"] is True
+    assert 0 <= res["otsu_threshold"] <= 255
+    assert 0.0 < res["foreground_ratio"] < 1.0
+
+
+def test_ch01_expert() -> None:
+    res = _load("02_expert").run_expert()
+    assert res["mode"] == "expert"
+    assert 0.0 <= res["lab_l_range"][0] < res["lab_l_range"][1] <= 100.5
+    assert res["edge_preservation"]["bilateral"] >= res["edge_preservation"]["gaussian"]
+    assert 0.0 < res["otsu_vs_adaptive_iou"] <= 1.0
+    assert (CH_DIR.parent.parent / res["saved_preview"]).exists()
