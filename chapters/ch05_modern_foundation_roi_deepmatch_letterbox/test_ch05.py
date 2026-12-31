@@ -33,3 +33,19 @@ def test_ch05_expert() -> None:
     assert res["matching_precision"]["lightglue_sinkhorn"] >= res["matching_precision"]["classic_nn"]
     assert res["bbox_roundtrip_err"] < 1e-4
     assert (CH_DIR.parent.parent / res["saved_preview"]).exists()
+
+
+def test_ch05_granular_steps() -> None:
+    step_files = sorted(CH_DIR.glob("step*.py"))
+    assert len(step_files) == 4
+    for path in step_files:
+        spec = spec_from_file_location(f"ch05_{path.stem}", path)
+        assert spec and spec.loader
+        mod = module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        res = mod.run_step()
+        assert isinstance(res, dict) and len(res) >= 3
+        assert res["step"].startswith("step")
+        assert isinstance(res["feature"], str)
+

@@ -26,11 +26,24 @@ flowchart LR
 chapters/ch05_modern_foundation_roi_deepmatch_letterbox/
 ├── __init__.py
 ├── README.md
-├── 01_beginner.py      # 시드 포인트 마스크 + Letterbox 좌표 왕복 복원
-├── 02_expert.py        # SAM 프롬프트 비교·LightGlue Sinkhorn·비교 PNG
-├── lab_minimal.ipynb   # 입문/심화 결과 비교 최소 노트북 (4셀)
-└── test_ch05.py        # pytest 자동 검증
+├── 01_beginner.py                      # 시드 포인트 마스크 + Letterbox 좌표 왕복 복원
+├── 02_expert.py                        # SAM 프롬프트 비교·LightGlue Sinkhorn·비교 PNG
+├── step01_sam_prompt_roi_mask.py       # [단독 실습] SAM 양성/음성/박스 프롬프트 ROI vs 임계값 IoU
+├── step02_lightglue_sinkhorn_matching.py# [단독 실습] 교차 어텐션 + 로그-Sinkhorn Dustbin 매칭
+├── step03_letterbox_aspect_resize.py   # [단독 실습] 비정방형 영상 종횡비 보존 Letterbox 패딩
+├── step04_letterbox_box_roundtrip.py   # [단독 실습] Letterbox 박스 순/역변환 왕복 오차 0.0 검증
+├── lab_minimal.ipynb                   # 입문/심화 결과 비교 최소 노트북 (4셀)
+└── test_ch05.py                        # pytest 자동 검증
 ```
+
+### 기능별 단독 실습 파일 (`step01` ~ `step04`)
+
+| 단계 | 파일명 | 핵심 학습 내용 | 직접 실행 명령어 |
+| :---: | :--- | :--- | :--- |
+| `step01` | `step01_sam_prompt_roi_mask.py` | 양성/음성 포인트 + 박스 프롬프트 SAM ROI 마스크 vs 단일 임계값 IoU 비교 | `python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step01_sam_prompt_roi_mask.py` |
+| `step02` | `step02_lightglue_sinkhorn_matching.py` | 교차 어텐션 + Dustbin 로그-Sinkhorn 이중 확률 매칭 vs Greedy NN 정밀도 비교 | `python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step02_lightglue_sinkhorn_matching.py` |
+| `step03` | `step03_letterbox_aspect_resize.py` | 비정방형(`128x160`) 영상의 종횡비 보존 스케일링 및 대칭 회색(`114`) 패딩 삽입 | `python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step03_letterbox_aspect_resize.py` |
+| `step04` | `step04_letterbox_box_roundtrip.py` | `forward_box` → `inverse_box` 왕복 변환 오차(`0.0`) 및 패딩 누락 오차 대조 | `python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step04_letterbox_box_roundtrip.py` |
 
 ## 4. 실습 방식 & 실행 명령어
 
@@ -39,6 +52,7 @@ chapters/ch05_modern_foundation_roi_deepmatch_letterbox/
 cd dockers && ./run.sh --profile app up -d
 ./run.sh exec app python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/01_beginner.py
 ./run.sh exec app python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/02_expert.py
+./run.sh exec app python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step01_sam_prompt_roi_mask.py
 ./run.sh exec app pytest chapters/ch05_modern_foundation_roi_deepmatch_letterbox -v
 ```
 
@@ -46,6 +60,10 @@ cd dockers && ./run.sh --profile app up -d
 ```bash
 python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/01_beginner.py
 python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/02_expert.py
+python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step01_sam_prompt_roi_mask.py
+python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step02_lightglue_sinkhorn_matching.py
+python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step03_letterbox_aspect_resize.py
+python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step04_letterbox_box_roundtrip.py
 pytest chapters/ch05_modern_foundation_roi_deepmatch_letterbox -v
 ```
 

@@ -33,3 +33,19 @@ def test_ch04_expert() -> None:
     assert res["haar_psnr"] > res["noisy_psnr"]
     assert res["nlm_psnr"] > res["noisy_psnr"]
     assert (CH_DIR.parent.parent / res["saved_preview"]).exists()
+
+
+def test_ch04_granular_steps() -> None:
+    step_files = sorted(CH_DIR.glob("step*.py"))
+    assert len(step_files) == 4
+    for path in step_files:
+        spec = spec_from_file_location(f"ch04_{path.stem}", path)
+        assert spec and spec.loader
+        mod = module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        res = mod.run_step()
+        assert isinstance(res, dict) and len(res) >= 3
+        assert res["step"].startswith("step")
+        assert isinstance(res["feature"], str)
+

@@ -28,9 +28,21 @@ chapters/ch03_classic_augmentation_labeling_balance/
 ├── README.md
 ├── 01_beginner.py      # 고전 증강 + VOC XML 파싱 및 ROI 크롭
 ├── 02_expert.py        # 불균형 지표·오버/언더 샘플링·가중치 및 비교 PNG
+├── step01_geometric_photometric_aug.py     # 고전 증강 5종 개별 변환 및 픽셀 통계
+├── step02_pascal_voc_xml_roi_crop.py       # LabelImg Pascal VOC XML 파싱 & 안전 클리핑 ROI 추출
+├── step03_class_imbalance_metrics.py       # COCO JSON 클래스 집계·불균형 비율·엔트로피 진단
+├── step04_resampling_and_class_weights.py  # 오버/언더 샘플링 시뮬레이션 & 역빈도 가중치 산출
 ├── lab_minimal.ipynb   # 입문/심화 결과 비교 최소 노트북 (4셀)
 └── test_ch03.py        # pytest 자동 검증
 ```
+
+### 기능별 개별 실습 스크립트 (`step01` ~ `step04`)
+| 파일명 | 핵심 기능 | 주요 입력 |
+| :--- | :--- | :--- |
+| `step01_geometric_photometric_aug.py` | 좌우 반전, 15° 회전, 50% 중앙 크롭, Color Jitter, 가우시안 노이즈 주입 개별 변환 및 통계 | `data/raw_8bit/pcb_uneven_light.png` |
+| `step02_pascal_voc_xml_roi_crop.py` | LabelImg Pascal VOC XML 파싱, 경계 안전 클리핑 검증, 객체별 ROI 패치 추출 | `data/annotations/voc_sample.xml`, `data/raw_8bit/pcb_uneven_light.png` |
+| `step03_class_imbalance_metrics.py` | 클래스별 샘플 수 집계, 최대/최소 불균형 비율(IR) 및 샤논 엔트로피 진단 | `data/annotations/coco_instances.json` |
+| `step04_resampling_and_class_weights.py` | 오버샘플링·언더샘플링 분포 시뮬레이션 및 Cross-Entropy 보정용 역빈도 클래스 가중치 계산 | `data/annotations/coco_instances.json` |
 
 ## 4. 실습 방식 & 실행 명령어
 
@@ -46,6 +58,10 @@ cd dockers && ./run.sh --profile app up -d
 ```bash
 python chapters/ch03_classic_augmentation_labeling_balance/01_beginner.py
 python chapters/ch03_classic_augmentation_labeling_balance/02_expert.py
+python chapters/ch03_classic_augmentation_labeling_balance/step01_geometric_photometric_aug.py
+python chapters/ch03_classic_augmentation_labeling_balance/step02_pascal_voc_xml_roi_crop.py
+python chapters/ch03_classic_augmentation_labeling_balance/step03_class_imbalance_metrics.py
+python chapters/ch03_classic_augmentation_labeling_balance/step04_resampling_and_class_weights.py
 pytest chapters/ch03_classic_augmentation_labeling_balance -v
 ```
 

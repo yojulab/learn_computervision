@@ -30,9 +30,21 @@ chapters/ch02_classic_edge_morphology_homography/
 ├── README.md
 ├── 01_beginner.py      # Sobel/Laplacian·열림/닫힘·DLT 기본 구현
 ├── 02_expert.py        # Canny·Contour·왜곡보정·BRIEF 매칭·RANSAC 및 비교 PNG
+├── step01_gradient_and_canny_edge.py             # Sobel/Laplacian & Canny 4단계 에지 검출
+├── step02_morphology_and_contours.py             # 침식·팽창·열기·닫기 & Contour 특징 추출
+├── step03_hough_straight_lines.py                # Hesse 표준형 누적 투표 직선 검출
+├── step04_harris_brief_ransac_homography.py      # 방사왜곡 보정·Harris+BRIEF·DLT+RANSAC 정합
 ├── lab_minimal.ipynb   # 입문/심화 결과 비교 최소 노트북 (4셀)
 └── test_ch02.py        # pytest 자동 검증
 ```
+
+### 기능별 개별 실습 스크립트 (`step01` ~ `step04`)
+| 파일명 | 핵심 기능 | 주요 입력 |
+| :--- | :--- | :--- |
+| `step01_gradient_and_canny_edge.py` | Sobel(1차)·Laplacian(2차) 및 Canny 4단계(스무딩→그래디언트→NMS→히스테리시스) 픽셀 수 비교 | `data/raw_8bit/defect_plate.png` |
+| `step02_morphology_and_contours.py` | 침식·팽창·열기(외부 잡점 제거)·닫기(내부 핀홀 메움) 및 Contour(면적·둘레·원형도·박스) 추출 | `data/raw_8bit/defect_plate.png` |
+| `step03_hough_straight_lines.py` | 에지 추출 후 Hesse 표준형($x \cos\theta + y \sin\theta = \rho$) 누적 배열 피크 탐색 직선 검출 | `data/images/lines.png` |
+| `step04_harris_brief_ransac_homography.py` | 방사 왜곡 보정, Harris+64-bit BRIEF 해밍 비율 매칭, 25% 이상치 환경 정규화 DLT+RANSAC 보정 | `data/raw_8bit/tilted_nameplate.png`, `data/annotations/nameplate_corners.json` |
 
 ## 4. 실습 방식 & 실행 명령어
 
@@ -48,6 +60,10 @@ cd dockers && ./run.sh --profile app up -d
 ```bash
 python chapters/ch02_classic_edge_morphology_homography/01_beginner.py
 python chapters/ch02_classic_edge_morphology_homography/02_expert.py
+python chapters/ch02_classic_edge_morphology_homography/step01_gradient_and_canny_edge.py
+python chapters/ch02_classic_edge_morphology_homography/step02_morphology_and_contours.py
+python chapters/ch02_classic_edge_morphology_homography/step03_hough_straight_lines.py
+python chapters/ch02_classic_edge_morphology_homography/step04_harris_brief_ransac_homography.py
 pytest chapters/ch02_classic_edge_morphology_homography -v
 ```
 

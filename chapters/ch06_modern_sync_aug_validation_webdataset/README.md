@@ -27,11 +27,24 @@ flowchart LR
 chapters/ch06_modern_sync_aug_validation_webdataset/
 ├── __init__.py
 ├── README.md
-├── 01_beginner.py      # 동기 Flip, YOLO 범위 검증, .tar 샤드 순차 읽기
-├── 02_expert.py        # Mosaic/CutMix, COCO/YOLO 검증, 트리아지/중복 제거, WebDataset
-├── lab_minimal.ipynb   # 입문/심화 결과 비교 최소 노트북 (4셀)
-└── test_ch06.py        # pytest 자동 검증
+├── 01_beginner.py                      # 동기 Flip, YOLO 범위 검증, .tar 샤드 순차 읽기
+├── 02_expert.py                        # Mosaic/CutMix, COCO/YOLO 검증, 트리아지/중복 제거, WebDataset
+├── step01_mosaic_cutmix_box_sync.py    # [단독 실습] 2x2 Mosaic / MixUp / CutMix 좌표·가중치 동기화
+├── step02_coco_yolo_label_validator.py # [단독 실습] COCO JSON / YOLO TXT 오염 라벨 자동 적발
+├── step03_vlm_autolabel_triage_dedup.py# [단독 실습] 엔트로피 트리아지 + 코사인 중복·Z-score 이상치 제거
+├── step04_webdataset_tar_streaming.py  # [단독 실습] .tar 샤드 인메모리 스트리밍 NCHW 미니배치
+├── lab_minimal.ipynb                   # 입문/심화 결과 비교 최소 노트북 (4셀)
+└── test_ch06.py                        # pytest 자동 검증
 ```
+
+### 기능별 단독 실습 파일 (`step01` ~ `step04`)
+
+| 단계 | 파일명 | 핵심 학습 내용 | 직접 실행 명령어 |
+| :---: | :--- | :--- | :--- |
+| `step01` | `step01_mosaic_cutmix_box_sync.py` | 4분할 `Mosaic(2x2)` 박스·마스크 오프셋 동기화 및 `MixUp`/`CutMix` 면적 비율 가중치 갱신 | `python chapters/ch06_modern_sync_aug_validation_webdataset/step01_mosaic_cutmix_box_sync.py` |
+| `step02` | `step02_coco_yolo_label_validator.py` | `coco_instances.json` 및 `yolo_labels/*.txt`(`sample_03_corrupt.txt`) 범위 초과·음수·미정의 클래스 적발 | `python chapters/ch06_modern_sync_aug_validation_webdataset/step02_coco_yolo_label_validator.py` |
+| `step03` | `step03_vlm_autolabel_triage_dedup.py` | `auto_label_candidates.jsonl` 엔트로피 트리아지(Auto-Accept/Review) 및 코사인 중복·이상치 제거 | `python chapters/ch06_modern_sync_aug_validation_webdataset/step03_vlm_autolabel_triage_dedup.py` |
+| `step04` | `step04_webdataset_tar_streaming.py` | `industrial_shard_000.tar`에서 디스크 해제 없이 `png`·`cls`·`json` 스트리밍 NCHW 배치 생성 | `python chapters/ch06_modern_sync_aug_validation_webdataset/step04_webdataset_tar_streaming.py` |
 
 ## 4. 실습 방식 & 실행 명령어
 
@@ -40,6 +53,7 @@ chapters/ch06_modern_sync_aug_validation_webdataset/
 cd dockers && ./run.sh --profile app up -d
 ./run.sh exec app python chapters/ch06_modern_sync_aug_validation_webdataset/01_beginner.py
 ./run.sh exec app python chapters/ch06_modern_sync_aug_validation_webdataset/02_expert.py
+./run.sh exec app python chapters/ch06_modern_sync_aug_validation_webdataset/step01_mosaic_cutmix_box_sync.py
 ./run.sh exec app pytest chapters/ch06_modern_sync_aug_validation_webdataset -v
 ```
 
@@ -47,6 +61,10 @@ cd dockers && ./run.sh --profile app up -d
 ```bash
 python chapters/ch06_modern_sync_aug_validation_webdataset/01_beginner.py
 python chapters/ch06_modern_sync_aug_validation_webdataset/02_expert.py
+python chapters/ch06_modern_sync_aug_validation_webdataset/step01_mosaic_cutmix_box_sync.py
+python chapters/ch06_modern_sync_aug_validation_webdataset/step02_coco_yolo_label_validator.py
+python chapters/ch06_modern_sync_aug_validation_webdataset/step03_vlm_autolabel_triage_dedup.py
+python chapters/ch06_modern_sync_aug_validation_webdataset/step04_webdataset_tar_streaming.py
 pytest chapters/ch06_modern_sync_aug_validation_webdataset -v
 ```
 

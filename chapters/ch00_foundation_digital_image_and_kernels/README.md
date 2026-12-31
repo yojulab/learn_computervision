@@ -23,11 +23,25 @@
 - **`02_expert.py`**: Pydantic 설정(`FoundationConfig`)을 기반으로 동시대비 착시 패치 동일성 검증, 나이퀴스트 에일리어싱 감소율 측정, 다중 합성곱 커널(`emboss_1`, `emboss_2`, `sharpen`), 카툰 에지 보존 필터(`cv2.filter2D` / `scipy.ndimage.convolve` 자동 전환) 결과를 `data/outputs/ch00_foundation_kernels_grid.png`로 저장합니다.
 - **`lab_minimal.ipynb`**: 4셀 경량 노트북으로 입문·전문가 함수를 나란히 비교 실행합니다.
 
+### 기능별 개별 실습 스크립트 (`step01` ~ `step04`)
+| 파일명 | 핵심 기능 | 주요 입력 |
+| :--- | :--- | :--- |
+| `step01_luminance_and_illusion.py` | 삼원 자극 RGB→휘도(Y), $I = L \times R$ 분해·복원, 동시대비 착시 패치 동일성 검증 | `data/raw_8bit/pcb_uneven_light.png` |
+| `step02_sampling_nyquist_aliasing.py` | 픽셀 경계 수평 변화량 확인 및 고주파 줄무늬 에일리어싱 vs 가우시안 안티에일리어싱 비교 | `data/images/Edge_detection_betweenPixel_01.png`, `02.png` |
+| `step03_bit_depth_quantization.py` | 8-bit → 6/4/2-bit 양자화에 따른 의사 윤곽(False Contour) 및 PSNR(dB) 정량 비교 | `data/raw_8bit/pcb_uneven_light.png` |
+| `step04_convolution_emboss_cartoon.py` | 2D 합성곱(`cv2.filter2D`/`convolve`) 3×3 엠보싱(`+128`), 샤프닝, 중앙값 블러+에지 마스크 카툰 필터 | `data/raw_8bit/pcb_uneven_light.png` |
+
 ## 5. Docker & 로컬 실행 방법
 ```bash
 # 로컬 직접 실행 (PYTHONPATH 불필요)
 python chapters/ch00_foundation_digital_image_and_kernels/01_beginner.py
 python chapters/ch00_foundation_digital_image_and_kernels/02_expert.py
+
+# 기능별 개별 실습 스크립트 직접 실행
+python chapters/ch00_foundation_digital_image_and_kernels/step01_luminance_and_illusion.py
+python chapters/ch00_foundation_digital_image_and_kernels/step02_sampling_nyquist_aliasing.py
+python chapters/ch00_foundation_digital_image_and_kernels/step03_bit_depth_quantization.py
+python chapters/ch00_foundation_digital_image_and_kernels/step04_convolution_emboss_cartoon.py
 
 # 테스트
 pytest chapters/ch00_foundation_digital_image_and_kernels/test_ch00.py -v

@@ -27,11 +27,24 @@ flowchart LR
 chapters/ch04_modern_tensor_denoising_pipeline/
 ├── __init__.py
 ├── README.md
-├── 01_beginner.py      # 16-bit HDR 스케일링 + NCHW 정규화 최소 구현
-├── 02_expert.py        # TensorCompose·Haar·NLM 디노이징 및 비교 PNG
-├── lab_minimal.ipynb   # 입문/심화 결과 비교 최소 노트북 (4셀)
-└── test_ch04.py        # pytest 자동 검증
+├── 01_beginner.py                   # 16-bit HDR 스케일링 + NCHW 정규화 최소 구현
+├── 02_expert.py                     # TensorCompose·Haar·NLM 디노이징 및 비교 PNG
+├── step01_hdr_16bit_tonemapping.py  # [단독 실습] 16-bit HDR 백분위 클리핑 + 로그/감마 톤매핑
+├── step02_tensor_compose_nchw.py    # [단독 실습] TensorCompose HWC->NCHW 단계별 통계·배치 속도
+├── step03_haar_wavelet_denoising.py # [단독 실습] 2x2 직교 Haar 분해 및 Soft-Thresholding
+├── step04_nlm_denoising_psnr_ssim.py# [단독 실습] NLM 패치 자기유사도 디노이징 및 PSNR/SSIM
+├── lab_minimal.ipynb                # 입문/심화 결과 비교 최소 노트북 (4셀)
+└── test_ch04.py                     # pytest 자동 검증
 ```
+
+### 기능별 단독 실습 파일 (`step01` ~ `step04`)
+
+| 단계 | 파일명 | 핵심 학습 내용 | 직접 실행 명령어 |
+| :---: | :--- | :--- | :--- |
+| `step01` | `step01_hdr_16bit_tonemapping.py` | 16-bit `uint16` HDR 로드, 단순 선형 vs 1~99% 백분위+로그/감마 톤매핑 암부 대비 비교 | `python chapters/ch04_modern_tensor_denoising_pipeline/step01_hdr_16bit_tonemapping.py` |
+| `step02` | `step02_tensor_compose_nchw.py` | `TensorCompose` 함수형 파이프라인(HWC `uint8`→`[0,1]`→NCHW→Mean/Std) 통계·속도 | `python chapters/ch04_modern_tensor_denoising_pipeline/step02_tensor_compose_nchw.py` |
+| `step03` | `step03_haar_wavelet_denoising.py` | 2×2 직교 Haar 분해(`LL`/`LH`/`HL`/`HH`), 고주파 Soft-Thresholding, 역변환 PSNR | `python chapters/ch04_modern_tensor_denoising_pipeline/step03_haar_wavelet_denoising.py` |
+| `step04` | `step04_nlm_denoising_psnr_ssim.py` | 패치 자기유사도 가중 평균 NLM 디노이징 및 PSNR·SSIM 정량 비교 | `python chapters/ch04_modern_tensor_denoising_pipeline/step04_nlm_denoising_psnr_ssim.py` |
 
 ## 4. 실습 방식 & 실행 명령어
 
@@ -40,6 +53,7 @@ chapters/ch04_modern_tensor_denoising_pipeline/
 cd dockers && ./run.sh --profile app up -d
 ./run.sh exec app python chapters/ch04_modern_tensor_denoising_pipeline/01_beginner.py
 ./run.sh exec app python chapters/ch04_modern_tensor_denoising_pipeline/02_expert.py
+./run.sh exec app python chapters/ch04_modern_tensor_denoising_pipeline/step01_hdr_16bit_tonemapping.py
 ./run.sh exec app pytest chapters/ch04_modern_tensor_denoising_pipeline -v
 ```
 
@@ -47,6 +61,10 @@ cd dockers && ./run.sh --profile app up -d
 ```bash
 python chapters/ch04_modern_tensor_denoising_pipeline/01_beginner.py
 python chapters/ch04_modern_tensor_denoising_pipeline/02_expert.py
+python chapters/ch04_modern_tensor_denoising_pipeline/step01_hdr_16bit_tonemapping.py
+python chapters/ch04_modern_tensor_denoising_pipeline/step02_tensor_compose_nchw.py
+python chapters/ch04_modern_tensor_denoising_pipeline/step03_haar_wavelet_denoising.py
+python chapters/ch04_modern_tensor_denoising_pipeline/step04_nlm_denoising_psnr_ssim.py
 pytest chapters/ch04_modern_tensor_denoising_pipeline -v
 ```
 

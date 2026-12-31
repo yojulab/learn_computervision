@@ -81,4 +81,14 @@ python chapters/ch00_foundation_digital_image_and_kernels/02_expert.py
 pytest chapters -v
 ```
 
+### 챕터별 기능 단위 실습 (`step01_*.py` ~ `step04_*.py`)
+모든 챕터(`ch00`~`ch06`)에는 기존 통합 스크립트(`01_beginner.py`, `02_expert.py`, `lab_minimal.ipynb`)와 별도로 **한국어 개념 주석과 수식 설명이 포함된 4개의 단독 실행 스크립트(`step01_*.py` ~ `step04_*.py`)** 가 함께 제공됩니다. 각 파일은 `run_step()` 함수를 노출하며 단독 실행 및 `pytest` 자동 검증을 지원합니다.
+
+```bash
+# 예: ch04~ch06 개별 기능 단독 실행
+python chapters/ch04_modern_tensor_denoising_pipeline/step01_hdr_16bit_tonemapping.py
+python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/step02_lightglue_sinkhorn_matching.py
+python chapters/ch06_modern_sync_aug_validation_webdataset/step04_webdataset_tar_streaming.py
+```
+
 > 기존 `codes/*.py` 스크립트와 기타 참고 메모는 [`etc/README.md`](./etc/README.md) 및 `etc/legacy_codes/`에 정리되어 있습니다.

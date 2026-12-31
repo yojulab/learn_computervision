@@ -29,9 +29,21 @@ chapters/ch01_classic_color_filter_binarization/
 ├── README.md
 ├── 01_beginner.py      # 핵심 색공간/필터/Otsu 최소 구현
 ├── 02_expert.py        # CIE-LAB·Bilateral·CLAHE·Adaptive 및 비교 PNG 저장
+├── step01_color_spaces_rgb_hsv_lab.py       # RGB/BGR·Gray·HSV·CIE-LAB 및 납땜 패드 마스크
+├── step02_spatial_filters_denoise.py        # Mean·Gaussian·Median·Bilateral 4종 필터 비교
+├── step03_histogram_he_vs_clahe.py          # 전역 HE vs 타일 분할 CLAHE 대비 개선 비교
+├── step04_otsu_vs_adaptive_threshold.py     # 전역 Otsu vs 지역 평균 적응형 이진화 비교
 ├── lab_minimal.ipynb   # 입문/심화 결과 비교 최소 노트북 (4셀)
 └── test_ch01.py        # pytest 자동 검증
 ```
+
+### 기능별 개별 실습 스크립트 (`step01` ~ `step04`)
+| 파일명 | 핵심 기능 | 주요 입력 |
+| :--- | :--- | :--- |
+| `step01_color_spaces_rgb_hsv_lab.py` | RGB/BGR 채널 순서 확인, Gray·HSV·CIE-LAB 변환 및 납땜 패드 HSV 마스크 추출 | `data/raw_8bit/pcb_uneven_light.png` |
+| `step02_spatial_filters_denoise.py` | 가우시안+S&P 복합 노이즈 대상 Mean/Gaussian/Median/Bilateral 노이즈 제거 및 에지 보존 비교 | `data/raw_8bit/pcb_uneven_light.png` |
+| `step03_histogram_he_vs_clahe.py` | 전역 히스토그램 평활화(HE) vs 타일 분할 클립 리미트 CLAHE 국소 대비 개선 비교 | `data/raw_8bit/pcb_uneven_light.png` |
+| `step04_otsu_vs_adaptive_threshold.py` | 좌우 조명 구배 PCB에서 전역 Otsu 이진화 vs 지역 평균 적응형 이진화(Adaptive) 비교 | `data/raw_8bit/pcb_uneven_light.png` |
 
 ## 4. 실습 방식 & 실행 명령어
 
@@ -47,6 +59,10 @@ cd dockers && ./run.sh --profile app up -d
 ```bash
 python chapters/ch01_classic_color_filter_binarization/01_beginner.py
 python chapters/ch01_classic_color_filter_binarization/02_expert.py
+python chapters/ch01_classic_color_filter_binarization/step01_color_spaces_rgb_hsv_lab.py
+python chapters/ch01_classic_color_filter_binarization/step02_spatial_filters_denoise.py
+python chapters/ch01_classic_color_filter_binarization/step03_histogram_he_vs_clahe.py
+python chapters/ch01_classic_color_filter_binarization/step04_otsu_vs_adaptive_threshold.py
 pytest chapters/ch01_classic_color_filter_binarization -v
 ```
 

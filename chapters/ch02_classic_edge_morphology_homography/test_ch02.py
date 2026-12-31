@@ -38,3 +38,17 @@ def test_ch02_expert() -> None:
     assert res["ransac_inliers"] >= 28
     assert res["inlier_reproj_err"] < 1.0
     assert (CH_DIR.parent.parent / res["saved_preview"]).exists()
+
+
+def test_ch02_granular_steps() -> None:
+    step_files = sorted(CH_DIR.glob("step*.py"))
+    assert len(step_files) == 4
+    for path in step_files:
+        spec = spec_from_file_location(f"ch02_{path.stem}", path)
+        assert spec and spec.loader
+        mod = module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        res = mod.run_step()
+        assert isinstance(res, dict) and len(res) >= 3
+
