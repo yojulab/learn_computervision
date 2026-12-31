@@ -25,6 +25,7 @@ def test_ch02_beginner() -> None:
     assert res["laplacian_edge_pixels"] > 0
     assert res["contour_components"] >= 1
     assert res["homography_reproj_err"] < 1e-4
+    assert res["hough_detected_lines"] >= 1
 
 
 def test_ch02_expert() -> None:
@@ -33,6 +34,7 @@ def test_ch02_expert() -> None:
     assert res["canny_edge_pixels"] > 0
     assert res["morph_counts"]["dilated"] > res["morph_counts"]["eroded"]
     assert res["contour_count"] >= 1
+    assert res["hough_detected_lines"] >= 1
     assert res["ransac_inliers"] >= 28
     assert res["inlier_reproj_err"] < 1.0
     assert (CH_DIR.parent.parent / res["saved_preview"]).exists()

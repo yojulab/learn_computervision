@@ -250,6 +250,29 @@ def run_expert(config: GeometryConfig | None = None) -> dict:
         h_est, inliers = ransac_homography(pts_src, pts_dst, cfg.ransac_iters, cfg.ransac_thresh, cfg.seed)
         inlier_err = float(np.linalg.norm(project_points(h_est, pts_src[10:]) - pts_dst[10:], axis=1).mean())
 
+        # Legacy data/images/lines.png + Hesse (rho, theta) Hough straight-line detection
+        lines_img = load_rgb_image("data/images/lines.png")
+        lines_gray = lines_img.mean(axis=2).astype(np.float32)
+        lines_edge = canny_edge_detector(lines_gray, cfg.canny_low, cfg.canny_high)
+        ys_l, xs_l = np.where(lines_edge)
+        diag = int(np.ceil(np.hypot(*lines_gray.shape)))
+        thetas = np.deg2rad(np.linspace(-90.0, 90.0, 120, endpoint=False))
+        acc = np.zeros((2 * diag + 1, len(thetas)), dtype=np.int32)
+        if len(xs_l) > 0:
+            rhos = np.round(xs_l[:, None] * np.cos(thetas)[None, :] + ys_l[:, None] * np.sin(thetas)[None, :]).astype(np.int32) + diag
+            for ti in range(len(thetas)):
+                np.add.at(acc[:, ti], rhos[:, ti], 1)
+        hough_thresh = max(18, int(acc.max() * 0.45)) if acc.size else 20
+        work = acc.copy()
+        hough_peaks = 0
+        for _ in range(15):
+            idx_max = int(np.argmax(work))
+            if int(work.flat[idx_max]) < hough_thresh:
+                break
+            ri, ti = divmod(idx_max, len(thetas))
+            hough_peaks += 1
+            work[max(0, ri - 8) : ri + 9, max(0, ti - 4) : ti + 5] = 0
+
         out_path = save_comparison_grid(
             [plate, lap, canny, closed, tilted, rectified],
             ["Defect Plate", "Laplacian", "Canny NMS", "Morph+Contour", "Tilted Plate", "Rectified"],
@@ -259,6 +282,8 @@ def run_expert(config: GeometryConfig | None = None) -> dict:
     return {
         "mode": "expert",
         "backend": backend_name(),
+        "hough_lines_image": "data/images/lines.png",
+        "hough_detected_lines": hough_peaks,
         "laplacian_edge_pixels": int((lap > 40.0).sum()),
         "canny_edge_pixels": int(canny.sum()),
         "morph_counts": {
