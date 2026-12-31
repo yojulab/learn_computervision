@@ -74,6 +74,17 @@ pytest chapters -v
 
 > `opencv-python-headless`가 설치되지 않은 최소 환경에서도 `shared/cv_backend.py`가 자동으로 NumPy/SciPy/Pillow 백엔드로 전환하여 모든 챕터가 동일하게 실행됩니다.
 
+<!-- PART-DOCKER-GUIDE:START -->
+> **파트 공통 Docker 안내 (`part2_dl_app`)**: 상세 가이드는 [`dockers/README.md`](./dockers/README.md)를 참고하세요.
+
+```bash
+# [최초 1회 설치] PART2 공통 컨테이너 (part2_dl_app, 볼륨 part2_dl_apps:/apps)
+cd dockers
+./run.sh --profile app up -d --build
+./run.sh test learn_computervision
+```
+<!-- PART-DOCKER-GUIDE:END -->
+
 ---
 
 ## Legacy / Reference Archive

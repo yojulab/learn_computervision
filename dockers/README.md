@@ -1,37 +1,35 @@
-# Docker 실행 가이드 (`learn_computervision`)
+# Part 2 공통 Docker Compose 가이드 (`part2_dl`)
 
-## 1. 컨테이너 빌드 및 기동
+Part 2의 **5개 저장소는 단일 Docker 이미지(`yojulab/part2-dl-lab:latest`)와 단일 컨테이너(`part2_dl_app`) 및 공유 볼륨(`part2_dl_apps:/apps`)**을 함께 사용합니다.
+
+- **첫 번째 저장소**(`learn_computervision`)에서만 최초 1회 컨테이너를 설치합니다.
+- **두 번째 저장소부터**는 컨테이너를 다시 빌드하지 않고 `/apps/<저장소명>`에 **`git clone`** 해서 바로 실행합니다.
+
+## 1. 최초 1회 설치 (첫 번째 저장소: `learn_computervision`)
 
 ```bash
-cd dockers
+cd learn_computervision/dockers
 ./run.sh --profile app up -d --build
+./run.sh test learn_computervision
 ```
 
-## 2. 전체 테스트 및 챕터별 실행
+## 2. 두 번째 저장소부터 `git clone`으로 추가 실행
 
 ```bash
-# 전체 회귀 테스트 (6개 챕터 12개 테스트)
-./run.sh exec app pytest chapters -v
+./run.sh clone learn_deeplearning
+./run.sh clone learn_vision_recognition
+./run.sh clone learn_opencv
+./run.sh clone learn_jetbot
 
-# Stage A: 고전 기술 (ch01 ~ ch03)
-./run.sh exec app python chapters/ch01_classic_color_filter_binarization/01_beginner.py
-./run.sh exec app python chapters/ch01_classic_color_filter_binarization/02_expert.py
-./run.sh exec app python chapters/ch02_classic_edge_morphology_homography/02_expert.py
-./run.sh exec app python chapters/ch03_classic_augmentation_labeling_balance/02_expert.py
-
-# Stage B: 최신 기술 (ch04 ~ ch06)
-./run.sh exec app python chapters/ch04_modern_tensor_denoising_pipeline/02_expert.py
-./run.sh exec app python chapters/ch05_modern_foundation_roi_deepmatch_letterbox/02_expert.py
-./run.sh exec app python chapters/ch06_modern_sync_aug_validation_webdataset/02_expert.py
+# 각 저장소 테스트 및 개별 스크립트 실행
+./run.sh test learn_deeplearning
+./run.sh shell learn_opencv
+# 컨테이너 내부: python chapters/ch01_classic_motion_kalman_sort/01_beginner.py
 ```
 
-## 3. 실습 데이터 재생성 및 시각화 결과 확인
+## 3. 공통 관리 명령어
 
-- 데이터 재생성: `./run.sh exec app python -m shared.dataset_hub`
-- 비교 이미지 출력 위치: 볼륨 마운트된 호스트의 `data/outputs/ch01_*.png ~ ch06_*.png`
-
-## 4. 종료 및 트러블슈팅
-
-- 컨테이너 종료: `./run.sh down`
-- 의존성 변경 후 재빌드: `./run.sh --profile app build --no-cache`
+- 컨테이너 목록/상태: `./run.sh ps`
+- 중지 (클론된 `/apps` 볼륨 유지): `./run.sh down`
+- 볼륨 포함 완전 초기화: `./run.sh down -v`
 - `permission denied` 발생 시: `chmod +x dockers/run.sh`
