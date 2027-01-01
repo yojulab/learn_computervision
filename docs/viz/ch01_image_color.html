@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.01 영상 구조와 색공간 변환 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
+    .diag svg { max-width: 100%; height: auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.01 영상 구조와 색공간 변환</h1>
+    <p class="subtitle">디지털 이미지를 숫자 격자(H x W x C)로 이해하고 BGR/RGB/Gray/HSV/LAB으로 변환해 조명 변화에 강한 색상 마스크를 만듭니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">배열 형태</div><div class="k-val">H × W × C</div><div class="k-sub">OpenCV 기본 (480, 640, 3)</div></div><div class="kpi"><div class="k-label">채널 순서</div><div class="k-val">BGR → RGB</div><div class="k-sub">Matplotlib 출력 시 필수 변환</div></div><div class="kpi"><div class="k-label">HSV 범위 (OpenCV)</div><div class="k-val">H: 0~179</div><div class="k-sub">S: 0~255, V: 0~255</div></div><div class="kpi"><div class="k-label">권장 저장 방식</div><div class="k-val">PNG 무손실</div><div class="k-sub">JPEG 손실 대비 PSNR 비교</div></div></section>
+    <section class="card">
+      <h2>처리 흐름 다이어그램</h2>
+      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
+  A[&quot;원본 파일 (PNG/JPG)&quot;] --&gt; B[&quot;cv2.imread (BGR, uint8)&quot;]
+  B --&gt; C{&quot;색공간 선택&quot;}
+  C --&gt;|&quot;시각화&quot;| D[&quot;RGB 변환&quot;]
+  C --&gt;|&quot;형태·밝기&quot;| E[&quot;Grayscale (H x W)&quot;]
+  C --&gt;|&quot;색상 분리&quot;| F[&quot;HSV (H/S/V)&quot;]
+  C --&gt;|&quot;조명 보정&quot;| G[&quot;CIE-LAB (L/a/b)&quot;]</pre></div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.01 영상 구조와 색공간 변환 비교표">
+        <table><thead><tr><th scope="col">색공간</th><th scope="col">채널 의미</th><th scope="col">값 범위</th><th scope="col">조명 변화 내성</th><th scope="col">추천 활용</th></tr></thead><tbody><tr><th scope="row">BGR / RGB</th><td>파랑·초록·빨강 3원색</td><td>0 ~ 255</td><td>낮음 (밝기·색상 결합)</td><td>입출력 및 화면 표시</td></tr><tr><th scope="row">Grayscale</th><td>단일 밝기(휘도)</td><td>0 ~ 255</td><td>보통</td><td>엣지·이진화·속도 최적화</td></tr><tr><th scope="row">HSV</th><td>색상(H)·채도(S)·명도(V)</td><td>H: 0~179, S/V: 0~255</td><td>높음 (H 채널 분리)</td><td>컬러 부품 마스킹</td></tr><tr><th scope="row">CIE-LAB</th><td>명도(L)·색차(a, b)</td><td>0 ~ 255 (OpenCV)</td><td>매우 높음 (L 독립)</td><td>저조도 CLAHE 대비 보정</td></tr></tbody></table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L1_intro/01_read_write_shape.ipynb" target="_blank" rel="noopener noreferrer">📓 01 입출력 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L1_intro/02_rgb_bgr_gray.ipynb" target="_blank" rel="noopener noreferrer">📓 02 BGR/RGB (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L1_intro/03_hsv_lab_conversion.ipynb" target="_blank" rel="noopener noreferrer">📓 03 HSV/LAB (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L2_practice/hsv_color_masking_cli.py" target="_blank" rel="noopener noreferrer">🛠️ HSV 마스킹 CLI ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L2_practice/batch_color_converter.py" target="_blank" rel="noopener noreferrer">🛠️ 배치 색공간 변환 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch01_image_color.md" target="_blank" rel="noopener noreferrer">📖 Ch.01 교안 ↗</a></div>
+    </section>
+  </main>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
+    const renderWhenVisible = () => {
+      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
+        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
+        return true;
+      }
+      return false;
+    };
+    if (!renderWhenVisible()) {
+      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
+    }
+  </script>
+</body>
+</html>

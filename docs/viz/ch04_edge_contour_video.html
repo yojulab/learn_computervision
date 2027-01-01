@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.04 엣지·모폴로지·컨투어·비디오 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
+    .diag svg { max-width: 100%; height: auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.04 엣지·모폴로지·컨투어·비디오</h1>
+    <p class="subtitle">경계선(Sobel/Canny)과 모폴로지로 결함 마스크를 다듬어 ROI를 자동 추출하고, 멀티스레드 큐로 비디오 프레임 드롭을 방지합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">엣지 표준</div><div class="k-val">Canny 이중 임계값</div><div class="k-sub">약한 엣지 연결 + 잡음 차단</div></div><div class="kpi"><div class="k-label">노이즈 마스크 정리</div><div class="k-val">Opening / Closing</div><div class="k-sub">흰 점 제거 / 내부 구멍 메움</div></div><div class="kpi"><div class="k-label">결함 후보 추출</div><div class="k-val">Contour + 면적 필터</div><div class="k-sub">BoundingRect JSON 저장</div></div><div class="kpi"><div class="k-label">스트림 안정성</div><div class="k-val">Producer-Consumer</div><div class="k-sub">threading + queue.Queue</div></div></section>
+    <section class="card">
+      <h2>처리 흐름 다이어그램</h2>
+      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
+  A[&quot;그레이스케일 / 비디오 프레임&quot;] --&gt; B[&quot;Sobel / Canny 엣지&quot;]
+  B --&gt; C[&quot;모폴로지 (열기·닫기·Blackhat)&quot;]
+  C --&gt; D[&quot;Contour 윤곽선 검출&quot;]
+  D --&gt; E[&quot;면적 필터링 &amp; ROI 크롭 JSON&quot;]
+  A --&gt; F[&quot;Producer 스레드 (VideoCapture)&quot;] --&gt; G[&quot;Bounded Queue&quot;] --&gt; H[&quot;Consumer 스레드 (처리)&quot;]</pre></div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.04 엣지·모폴로지·컨투어·비디오 비교표">
+        <table><thead><tr><th scope="col">단계 / 연산</th><th scope="col">동작 원리</th><th scope="col">주요 효과</th><th scope="col">실무 활용</th></tr></thead><tbody><tr><th scope="row">Sobel</th><td>x·y 방향 밝기 미분</td><td>수평/수직 경계 강도 추출</td><td>배경 기울기·직선 검출</td></tr><tr><th scope="row">Canny</th><td>가우시안 → 미분 → NMS → 이중임계</td><td>1픽셀 얇은 연결 엣지</td><td>외곽선·균열 검출</td></tr><tr><th scope="row">Opening (열기)</th><td>침식 후 팽창</td><td>배경의 작은 흰 점 제거</td><td>이진화 노이즈 정리</td></tr><tr><th scope="row">Closing (닫기)</th><td>팽창 후 침식</td><td>객체 내부 검은 구멍 메움</td><td>끊어진 결함 윤곽 연결</td></tr><tr><th scope="row">Multi-thread Reader</th><td>읽기·처리 스레드 분리</td><td>I/O 대기로 인한 프레임 드롭 방지</td><td>실시간 CCTV/컨베이어</td></tr></tbody></table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch04_edge_contour_video/L1_intro/01_sobel_canny_edge.ipynb" target="_blank" rel="noopener noreferrer">📓 01 Sobel/Canny (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch04_edge_contour_video/L1_intro/02_morphology_ops.ipynb" target="_blank" rel="noopener noreferrer">📓 02 모폴로지 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch04_edge_contour_video/L1_intro/03_contour_bbox.ipynb" target="_blank" rel="noopener noreferrer">📓 03 컨투어 BBox (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch04_edge_contour_video/L1_intro/04_video_frame_reader.ipynb" target="_blank" rel="noopener noreferrer">📓 04 비디오 리더 (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch04_edge_contour_video/L2_practice/defect_roi_extractor.py" target="_blank" rel="noopener noreferrer">🛠️ 결함 ROI 추출기 ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch04_edge_contour_video/L2_practice/video_motion_frame_sampler.py" target="_blank" rel="noopener noreferrer">🛠️ 모션 키프레임 샘플러 ↗</a><a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch04_edge_contour_video/L3_advanced/multithread_stream_reader.py" target="_blank" rel="noopener noreferrer">🚀 멀티스레드 리더 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch04_edge_contour_video.md" target="_blank" rel="noopener noreferrer">📖 Ch.04 교안 ↗</a></div>
+    </section>
+  </main>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
+    const renderWhenVisible = () => {
+      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
+        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
+        return true;
+      }
+      return false;
+    };
+    if (!renderWhenVisible()) {
+      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
+    }
+  </script>
+</body>
+</html>

@@ -136,6 +136,84 @@ def test_docs_and_readme_no_broken_relative_links() -> None:
     assert not broken, "Broken relative links found:\n" + "\n".join(broken)
 
 
+def test_web_ppt_pages_and_code_links() -> None:
+    """GitHub Pages 웹 PPT 파일, 금지 요소(카툰/연습문제) 0건, 내부·GitHub 링크 유효성을 검증합니다."""
+    required_files = [
+        DOCS_DIR / ".nojekyll",
+        DOCS_DIR / "index.html",
+        DOCS_DIR / "prologue.html",
+        DOCS_DIR / "lecture.html",
+        DOCS_DIR / "presenter.html",
+        DOCS_DIR / "deck.css",
+        DOCS_DIR / "engine.js",
+        DOCS_DIR / "ui.js",
+        DOCS_DIR / "slides" / "00_manifest.js",
+        DOCS_DIR / "slides" / "p_prologue.js",
+        DOCS_DIR / "slides" / "s0_opening.js",
+        DOCS_DIR / "slides" / "s1_part1.js",
+        DOCS_DIR / "slides" / "s2_part2.js",
+        DOCS_DIR / "slides" / "s3_part3.js",
+        DOCS_DIR / "slides" / "s4_closing.js",
+        DOCS_DIR / "viz" / "ch01_image_color.html",
+        DOCS_DIR / "viz" / "ch02_geometry_roi.html",
+        DOCS_DIR / "viz" / "ch03_histogram_filter.html",
+        DOCS_DIR / "viz" / "ch04_edge_contour_video.html",
+        DOCS_DIR / "viz" / "ch05_dataset_format_eda.html",
+        DOCS_DIR / "viz" / "ch06_augmentation_pipeline.html",
+    ]
+    missing = [str(p.relative_to(REPO_ROOT)) for p in required_files if not p.exists()]
+    assert not missing, f"Missing Web PPT files: {missing}"
+
+    slide_files = sorted((DOCS_DIR / "slides").glob("*.js"))
+    for sf in [DOCS_DIR / "index.html", *slide_files]:
+        txt = sf.read_text(encoding="utf-8")
+        low = txt.lower()
+        assert "cartoon" not in low and "카툰" not in txt, f"Cartoon ref found in {sf}"
+        if sf.suffix == ".js":
+            for banned in ("buildLabSlide", "실습 미션", "모범 답안", "모범답안"):
+                assert banned not in txt, f"Forbidden exercise/lab marker {banned!r} in {sf}"
+
+    # Validate GitHub blob/tree links point to existing repo paths
+    gh_re = re.compile(
+        r"https://github\.com/yojulab/learn_cv_preprocessing/(?:blob|tree)/main/([A-Za-z0-9_./-]+)"
+    )
+    js_path_re = re.compile(r"['\"]((?:chapters|docs|data|dockers)/[A-Za-z0-9_./-]+)['\"]")
+    broken_gh: list[str] = []
+    scan_files = [
+        *sorted(DOCS_DIR.glob("*.html")),
+        *sorted((DOCS_DIR / "viz").glob("*.html")),
+        *slide_files,
+    ]
+    for f in scan_files:
+        txt = f.read_text(encoding="utf-8")
+        for m in gh_re.finditer(txt):
+            rel = m.group(1).rstrip(".,);'\"")
+            if not (REPO_ROOT / rel).exists():
+                broken_gh.append(f"{f.relative_to(REPO_ROOT)} -> {rel}")
+        if f.suffix == ".js":
+            for m in js_path_re.finditer(txt):
+                rel = m.group(1)
+                if not (REPO_ROOT / rel).exists():
+                    broken_gh.append(f"{f.relative_to(REPO_ROOT)} -> {rel}")
+    assert not broken_gh, "Broken GitHub/repo paths in Web PPT:\n" + "\n".join(broken_gh)
+
+    # Validate local href/src in docs/*.html
+    attr_re = re.compile(r'(?:href|src)="([^"]+)"')
+    broken_local: list[str] = []
+    for html_file in sorted(DOCS_DIR.glob("*.html")):
+        txt = html_file.read_text(encoding="utf-8")
+        for m in attr_re.finditer(txt):
+            target = m.group(1).strip()
+            if target.startswith(("http://", "https://", "data:", "mailto:", "#")):
+                continue
+            target_clean = target.split("#", 1)[0].split("?", 1)[0]
+            if not target_clean:
+                continue
+            if not (html_file.parent / target_clean).resolve().exists():
+                broken_local.append(f"{html_file.relative_to(REPO_ROOT)} -> {target}")
+    assert not broken_local, "Broken local links in docs/*.html:\n" + "\n".join(broken_local)
+
+
 def test_all_chapter_scripts_execute_cleanly() -> None:
     """모든 L1_intro / L2_practice / L3_advanced 스크립트가 Exit Code 0으로 실행되는지 검증합니다."""
     scripts = sorted(CHAPTERS_DIR.glob("ch*/L*/*.py"))

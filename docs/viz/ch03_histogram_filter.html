@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.03 히스토그램·필터링·이진화 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
+    .diag svg { max-width: 100%; height: auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.03 히스토그램·필터링·이진화</h1>
+    <p class="subtitle">어둡거나 반사(Glare)가 있는 공정 이미지의 대비를 CLAHE로 살리고, 노이즈 특성에 맞는 필터와 적응형 이진화로 전경을 분리합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">국소 대비 향상</div><div class="k-val">CLAHE (LAB L)</div><div class="k-sub">clipLimit=2.0, tile=8×8</div></div><div class="kpi"><div class="k-label">소금후추 노이즈</div><div class="k-val">Median Filter</div><div class="k-sub">이상치 픽셀 완전 제거</div></div><div class="kpi"><div class="k-label">경계 보존 스무딩</div><div class="k-val">Bilateral Filter</div><div class="k-sub">결함 엣지를 뭉개지 않음</div></div><div class="kpi"><div class="k-label">불균일 조명 이진화</div><div class="k-val">Adaptive Threshold</div><div class="k-sub">지역 평균 대비 흑백 분리</div></div></section>
+    <section class="card">
+      <h2>처리 흐름 다이어그램</h2>
+      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
+  A[&quot;저조도 + 반사 + 노이즈 이미지&quot;] --&gt; B[&quot;LAB L-채널 CLAHE&quot;]
+  B --&gt; C{&quot;노이즈 유형&quot;}
+  C --&gt;|&quot;일반 열 노이즈&quot;| D[&quot;Gaussian Blur&quot;]
+  C --&gt;|&quot;점(Salt/Pepper)&quot;| E[&quot;Median Blur&quot;]
+  C --&gt;|&quot;엣지 보존 필요&quot;| F[&quot;Bilateral Filter&quot;]
+  D &amp; E &amp; F --&gt; G[&quot;Otsu / Adaptive 이진화&quot;]</pre></div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.03 히스토그램·필터링·이진화 비교표">
+        <table><thead><tr><th scope="col">기법</th><th scope="col">유형</th><th scope="col">장점</th><th scope="col">단점 / 주의점</th><th scope="col">추천 현장</th></tr></thead><tbody><tr><th scope="row">Global HE</th><td>대비 향상</td><td>구현이 매우 단순</td><td>반사 영역 과포화·노이즈 증폭</td><td>고른 조명 흑백 영상</td></tr><tr><th scope="row">CLAHE</th><td>국소 대비</td><td>타일 단위 과포화 억제</td><td>clipLimit 과도 시 거친 질감</td><td>저조도·불균일 공정 이미지</td></tr><tr><th scope="row">Median</th><td>필터링</td><td>소금후추 노이즈에 최강</td><td>커널 크면 미세 선 소실</td><td>센서 불량 픽셀·먼지</td></tr><tr><th scope="row">Bilateral</th><td>필터링</td><td>경계선 보존 + 평탄부 완화</td><td>Gaussian 대비 연산 느림</td><td>부품 외곽·스크래치 검사</td></tr><tr><th scope="row">Otsu</th><td>이진화</td><td>임계값 자동 산출</td><td>배경 조명 편차에 취약</td><td>조명이 균일한 배경 분리</td></tr><tr><th scope="row">Adaptive</th><td>이진화</td><td>그림자·반사에도 강함</td><td>blockSize/C 튜닝 필요</td><td>계기판 문자·불균일 조명</td></tr></tbody></table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L1_intro/01_brightness_histogram.ipynb" target="_blank" rel="noopener noreferrer">📓 01 히스토그램 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L1_intro/02_he_clahe.ipynb" target="_blank" rel="noopener noreferrer">📓 02 HE vs CLAHE (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L1_intro/03_noise_filters.ipynb" target="_blank" rel="noopener noreferrer">📓 03 노이즈 필터 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L1_intro/04_thresholding_otsu.ipynb" target="_blank" rel="noopener noreferrer">📓 04 이진화/Otsu (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L2_practice/lowlight_denoiser.py" target="_blank" rel="noopener noreferrer">🛠️ 저조도 디노이저 ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L2_practice/threshold_benchmark.py" target="_blank" rel="noopener noreferrer">🛠️ 이진화 벤치마크 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch03_histogram_filter.md" target="_blank" rel="noopener noreferrer">📖 Ch.03 교안 ↗</a></div>
+    </section>
+  </main>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
+    const renderWhenVisible = () => {
+      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
+        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
+        return true;
+      }
+      return false;
+    };
+    if (!renderWhenVisible()) {
+      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
+    }
+  </script>
+</body>
+</html>

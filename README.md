@@ -22,6 +22,12 @@ flowchart LR
 | [ch05_dataset_format_eda](chapters/ch05_dataset_format_eda/README.md) | 비전 데이터셋 포맷과 EDA | 3 | 2 | - | [docs/ch05](docs/ch05_dataset_format_eda.md) |
 | [ch06_augmentation_pipeline](chapters/ch06_augmentation_pipeline/README.md) | 데이터 증강 파이프라인 | 2 | 2 | 1 | [docs/ch06](docs/ch06_augmentation_pipeline.md) |
 
+## 웹 PPT (GitHub Pages)
+
+- **라이브 홈 포털**: https://yojulab.github.io/learn_cv_preprocessing/ ([docs/index.html](docs/index.html))
+- **입문 프롤로그 (4장)**: [docs/prologue.html](docs/prologue.html)
+- **메인 강의 본편 (3 Parts · 6 Chapters · 32장)**: [docs/lecture.html](docs/lecture.html)
+
 ## 빠른 실행 가이드 (Headless 안전)
 
 | 단계 | 명령 | 설명 |

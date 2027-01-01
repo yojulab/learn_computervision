@@ -1,6 +1,9 @@
-# Book 2 교안 허브 (`docs/`)
+# Book 2 교안 & 웹 PPT 허브 (`docs/`)
 
-각 챕터의 이론 요약, 수식/원리 다이어그램, 실무 체크포인트를 정리한 Markdown 교안 모음입니다.
+각 챕터의 이론 요약 Markdown 교안과 **GitHub Pages 배포용 웹 PPT**(초급자 맞춤 · 3 Parts · 다이어그램/표/GitHub 코드 링크 중심, 카툰·연습문제 제외)를 함께 제공합니다.
+
+- **웹 PPT 홈**: [index.html](index.html) (`https://yojulab.github.io/learn_cv_preprocessing/`)
+- **프롤로그 (4장)**: [prologue.html](prologue.html) | **메인 본편 (32장)**: [lecture.html](lecture.html) | **발표자 창**: [presenter.html](presenter.html)
 
 ```mermaid
 flowchart LR

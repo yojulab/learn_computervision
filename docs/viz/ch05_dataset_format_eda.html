@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.05 비전 데이터셋 포맷과 EDA | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
+    .diag svg { max-width: 100%; height: auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.05 비전 데이터셋 포맷과 EDA</h1>
+    <p class="subtitle">Pascal VOC XML, COCO JSON, YOLO TXT 좌표 규격을 정확히 변환하고, 학습 전 4대 라벨 결함을 자동 EDA 리포트로 차단합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">Pascal VOC</div><div class="k-val">xmin, ymin, xmax, ymax</div><div class="k-sub">이미지당 XML 1개 (픽셀 좌표)</div></div><div class="kpi"><div class="k-label">COCO JSON</div><div class="k-val">x, y, width, height</div><div class="k-sub">단일 JSON 통합 (픽셀 좌표)</div></div><div class="kpi"><div class="k-label">YOLO TXT</div><div class="k-val">cx, cy, w, h ∈ [0,1]</div><div class="k-sub">이미지당 TXT 1개 (정규화)</div></div><div class="kpi"><div class="k-label">EDA 진단 항목</div><div class="k-val">4대 결함 자동 탐지</div><div class="k-sub">불균형·누락·초소형·범위이탈</div></div></section>
+    <section class="card">
+      <h2>처리 흐름 다이어그램</h2>
+      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
+  A[&quot;Pascal VOC XML&quot;] --&gt; N[&quot;공통 픽셀 박스 (x, y, w, h)&quot;]
+  B[&quot;COCO JSON&quot;] --&gt; N
+  N --&gt; C[&quot;YOLO TXT (cx, cy, w, h 정규화) + data.yaml&quot;]
+  B --&gt; D[&quot;EDA 자동 검증기&quot;]
+  D --&gt; E[&quot;불균형 · 누락 라벨 · 초소형 · 범위 이탈 리포트&quot;]</pre></div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.05 비전 데이터셋 포맷과 EDA 비교표">
+        <table><thead><tr><th scope="col">포맷</th><th scope="col">좌표 표현</th><th scope="col">기준 단위</th><th scope="col">클래스 ID</th><th scope="col">파일 구조</th></tr></thead><tbody><tr><th scope="row">Pascal VOC</th><td>(xmin, ymin, xmax, ymax)</td><td>절대 픽셀</td><td>문자열 태그</td><td>이미지 1장당 XML 1개</td></tr><tr><th scope="row">COCO</th><td>(x_top_left, y_top_left, w, h)</td><td>절대 픽셀</td><td>category_id (1부터 흔함)</td><td>전체 데이터셋 JSON 1개</td></tr><tr><th scope="row">YOLO</th><td>(cx, cy, w, h)</td><td>이미지 크기 비율 (0~1)</td><td>0-indexed 정수</td><td>이미지 1장당 TXT 1개 + data.yaml</td></tr></tbody></table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L1_intro/01_voc_xml_parse.ipynb" target="_blank" rel="noopener noreferrer">📓 01 VOC 파싱 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L1_intro/02_coco_json_explore.ipynb" target="_blank" rel="noopener noreferrer">📓 02 COCO 탐색 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L1_intro/03_yolo_txt_format.ipynb" target="_blank" rel="noopener noreferrer">📓 03 YOLO 포맷 (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L2_practice/coco_to_yolo_converter.py" target="_blank" rel="noopener noreferrer">🛠️ COCO→YOLO 변환 CLI ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L2_practice/dataset_eda_validator.py" target="_blank" rel="noopener noreferrer">🛠️ 데이터셋 EDA 검증기 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch05_dataset_format_eda.md" target="_blank" rel="noopener noreferrer">📖 Ch.05 교안 ↗</a></div>
+    </section>
+  </main>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
+    const renderWhenVisible = () => {
+      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
+        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
+        return true;
+      }
+      return false;
+    };
+    if (!renderWhenVisible()) {
+      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
+    }
+  </script>
+</body>
+</html>

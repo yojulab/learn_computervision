@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.06 데이터 증강 파이프라인 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
+    .diag svg { max-width: 100%; height: auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.06 데이터 증강 파이프라인</h1>
+    <p class="subtitle">ImageNet 정규화와 NCHW 텐서 변환을 이해하고, Albumentations로 이미지와 바운딩박스 좌표를 오차 없이 동기화 증강합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">텐서 레이아웃</div><div class="k-val">HWC → NCHW</div><div class="k-sub">PyTorch 표준 (B, 3, H, W)</div></div><div class="kpi"><div class="k-label">ImageNet 평균</div><div class="k-val">[0.485, 0.456, 0.406]</div><div class="k-sub">RGB 기준 float32 정규화</div></div><div class="kpi"><div class="k-label">ImageNet 표준편차</div><div class="k-val">[0.229, 0.224, 0.225]</div><div class="k-sub">(x - mean) / std</div></div><div class="kpi"><div class="k-label">잘림 박스 방어</div><div class="k-val">min_visibility=0.3</div><div class="k-sub">사라진 객체 라벨 자동 제외</div></div></section>
+    <section class="card">
+      <h2>처리 흐름 다이어그램</h2>
+      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
+  A[&quot;원본 BGR uint8 (H,W,C)&quot;] --&gt; B[&quot;RGB 변환 + 정제(CLAHE)&quot;]
+  B --&gt; C[&quot;Albumentations 동기화 증강&quot;]
+  C --&gt; D[&quot;광학 증강 (밝기·대비·블러)&quot;]
+  C --&gt; E[&quot;기하 증강 (반전·아핀 + BBox 동시 변환)&quot;]
+  D &amp; E --&gt; F[&quot;min_visibility 필터 &amp; NCHW 정규화 텐서&quot;]</pre></div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.06 데이터 증강 파이프라인 비교표">
+        <table><thead><tr><th scope="col">구분</th><th scope="col">대표 변환</th><th scope="col">BBox 좌표 변화</th><th scope="col">초급자 핵심 체크</th></tr></thead><tbody><tr><th scope="row">광학 증강</th><td>RandomBrightnessContrast, GaussianBlur</td><td>변화 없음</td><td>조명/초점 변화 시뮬레이션</td></tr><tr><th scope="row">기하 증강</th><td>HorizontalFlip, Affine, Rotate</td><td>반드시 재계산됨</td><td>OpenCV만 따로 돌리면 박스 이탈 사고</td></tr><tr><th scope="row">Min-Max 정규화</th><td>pixel / 255.0</td><td>변화 없음</td><td>값 범위 [0.0, 1.0] (scratch 학습용)</td></tr><tr><th scope="row">ImageNet 표준화</th><td>(x - mean) / std</td><td>변화 없음</td><td>ResNet/ViT 전이학습 시 필수</td></tr><tr><th scope="row">결정론적 감사</th><td>seed 고정 + SHA-256 비교</td><td>동일 결과 보장</td><td>실험 재현성 &amp; 버그 추적</td></tr></tbody></table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L1_intro/01_normalization_tensor.ipynb" target="_blank" rel="noopener noreferrer">📓 01 정규화·텐서 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.ipynb" target="_blank" rel="noopener noreferrer">📓 02 Albumentations (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L2_practice/bbox_sync_augmentor.py" target="_blank" rel="noopener noreferrer">🛠️ BBox 동기화 증강기 ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L2_practice/e2e_preprocess_runner.py" target="_blank" rel="noopener noreferrer">🛠️ E2E 전처리 실행기 ↗</a><a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L3_advanced/deterministic_aug_audit.py" target="_blank" rel="noopener noreferrer">🚀 결정론적 증강 감사 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch06_augmentation_pipeline.md" target="_blank" rel="noopener noreferrer">📖 Ch.06 교안 ↗</a></div>
+    </section>
+  </main>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
+    const renderWhenVisible = () => {
+      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
+        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
+        return true;
+      }
+      return false;
+    };
+    if (!renderWhenVisible()) {
+      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
+    }
+  </script>
+</body>
+</html>
