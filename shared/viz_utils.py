@@ -96,9 +96,9 @@ def draw_labeled_boxes(
     ]
     for i, box in enumerate(boxes):
         x1, y1, x2, y2 = [int(round(v)) for v in box]
-        color = colors[i] if colors and i < len(colors) else palette[i % len(palette)]
+        color = colors[i] if colors is not None and i < len(colors) else palette[i % len(palette)]
         cv2.rectangle(canvas, (x1, y1), (x2, y2), color, thickness)
-        if labels and i < len(labels):
+        if labels is not None and i < len(labels):
             text = str(labels[i])
             tx, ty = max(0, x1), max(16, y1 - 6)
             cv2.putText(
