@@ -12,7 +12,8 @@ from pathlib import Path
 
 import cv2
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+_start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
+REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 

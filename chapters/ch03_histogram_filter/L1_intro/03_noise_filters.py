@@ -11,7 +11,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+_start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
+REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -38,50 +39,44 @@ def add_salt_pepper(img: np.ndarray, prob: float = 0.03) -> np.ndarray:
     return noisy
 
 
-def main() -> None:
-    """4종 공간 필터의 Salt-and-Pepper 및 Gaussian 노이즈 제거 성능을 비교합니다."""
-    set_seed(42)
-    ensure_samples()
-    out_dir = OUTPUT_DIR / "ch03_histogram_filter" / "03_noise_filters"
-    out_dir.mkdir(parents=True, exist_ok=True)
+set_seed(42)
+ensure_samples()
+out_dir = OUTPUT_DIR / "ch03_histogram_filter" / "03_noise_filters"
+out_dir.mkdir(parents=True, exist_ok=True)
 
-    clean = cv2.imread(str(SAMPLES_DIR / "part_lowlight.png"), cv2.IMREAD_COLOR)
-    if clean is None:
-        raise FileNotFoundError("part_lowlight.png 이미지를 읽을 수 없습니다.")
+clean = cv2.imread(str(SAMPLES_DIR / "part_lowlight.png"), cv2.IMREAD_COLOR)
+if clean is None:
+    raise FileNotFoundError("part_lowlight.png 이미지를 읽을 수 없습니다.")
 
-    # %%
-    # Salt & Pepper 노이즈 테스트 (Median 필터가 강점)
-    sp_noisy = add_salt_pepper(clean, prob=0.04)
-    sp_mean = cv2.blur(sp_noisy, (5, 5))
-    sp_gauss = cv2.GaussianBlur(sp_noisy, (5, 5), sigmaX=1.2)
-    sp_median = cv2.medianBlur(sp_noisy, 5)
-    sp_bilat = cv2.bilateralFilter(sp_noisy, d=7, sigmaColor=65, sigmaSpace=65)
+# %%
+# Salt & Pepper 노이즈 테스트 (Median 필터가 강점)
+sp_noisy = add_salt_pepper(clean, prob=0.04)
+sp_mean = cv2.blur(sp_noisy, (5, 5))
+sp_gauss = cv2.GaussianBlur(sp_noisy, (5, 5), sigmaX=1.2)
+sp_median = cv2.medianBlur(sp_noisy, 5)
+sp_bilat = cv2.bilateralFilter(sp_noisy, d=7, sigmaColor=65, sigmaSpace=65)
 
-    print("=== Salt & Pepper Noise (p=0.04) PSNR ===")
-    for label, im in [
-        ("Noisy", sp_noisy),
-        ("Mean 5x5", sp_mean),
-        ("Gaussian 5x5", sp_gauss),
-        ("Median 5x5", sp_median),
-        ("Bilateral", sp_bilat),
-    ]:
-        print(f"  {label:<14}: {compute_psnr(clean, im):6.2f} dB")
+print("=== Salt & Pepper Noise (p=0.04) PSNR ===")
+for label, im in [
+    ("Noisy", sp_noisy),
+    ("Mean 5x5", sp_mean),
+    ("Gaussian 5x5", sp_gauss),
+    ("Median 5x5", sp_median),
+    ("Bilateral", sp_bilat),
+]:
+    print(f"  {label:<14}: {compute_psnr(clean, im):6.2f} dB")
 
-    grid_path = save_comparison_grid(
-        images=[sp_noisy, sp_mean, sp_gauss, sp_median, sp_bilat],
-        titles=[
-            f"S&P Noisy ({compute_psnr(clean, sp_noisy):.1f}dB)",
-            f"Mean ({compute_psnr(clean, sp_mean):.1f}dB)",
-            f"Gaussian ({compute_psnr(clean, sp_gauss):.1f}dB)",
-            f"Median ({compute_psnr(clean, sp_median):.1f}dB)",
-            f"Bilateral ({compute_psnr(clean, sp_bilat):.1f}dB)",
-        ],
-        out_path=out_dir / "comparison_noise_filters.png",
-        suptitle="Ch03-03: Spatial Denoising Filters on Salt & Pepper Noise",
-        cols=5,
-    )
-    print(f"[완료] 노이즈 필터 비교 저장: {grid_path}")
-
-
-if __name__ == "__main__":
-    main()
+grid_path = save_comparison_grid(
+    images=[sp_noisy, sp_mean, sp_gauss, sp_median, sp_bilat],
+    titles=[
+        f"S&P Noisy ({compute_psnr(clean, sp_noisy):.1f}dB)",
+        f"Mean ({compute_psnr(clean, sp_mean):.1f}dB)",
+        f"Gaussian ({compute_psnr(clean, sp_gauss):.1f}dB)",
+        f"Median ({compute_psnr(clean, sp_median):.1f}dB)",
+        f"Bilateral ({compute_psnr(clean, sp_bilat):.1f}dB)",
+    ],
+    out_path=out_dir / "comparison_noise_filters.png",
+    suptitle="Ch03-03: Spatial Denoising Filters on Salt & Pepper Noise",
+    cols=5,
+)
+print(f"[완료] 노이즈 필터 비교 저장: {grid_path}")
