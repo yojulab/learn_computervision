@@ -1,35 +1,24 @@
-"""Shared utilities for offline lecture repositories."""
+"""Book 2 (learn_cv_preprocessing) 공통 모듈 패키지."""
 
-from shared.cv_backend import backend_name, has_cv2, save_comparison_grid
-from shared.dataset_hub import (
-    ensure_lecture_dataset,
-    load_hdr_16bit_image,
-    load_json,
-    load_jsonl,
-    load_rgb_image,
-)
-from shared.env_config import (
-    get_random_seed,
-    is_offline_mode,
-    load_lecture_env,
-    measure_latency,
-    print_report,
-    seed_everything,
+from shared.config import DATA_DIR, OUTPUT_DIR, REPO_ROOT, SAMPLES_DIR, ensure_samples, set_seed
+from shared.viz_utils import (
+    bgr_to_rgb,
+    draw_labeled_boxes,
+    gray_to_rgb,
+    save_comparison_grid,
+    save_image,
 )
 
 __all__ = [
-    "backend_name",
-    "ensure_lecture_dataset",
-    "get_random_seed",
-    "has_cv2",
-    "is_offline_mode",
-    "load_hdr_16bit_image",
-    "load_json",
-    "load_jsonl",
-    "load_lecture_env",
-    "load_rgb_image",
-    "measure_latency",
-    "print_report",
+    "REPO_ROOT",
+    "DATA_DIR",
+    "SAMPLES_DIR",
+    "OUTPUT_DIR",
+    "set_seed",
+    "ensure_samples",
+    "bgr_to_rgb",
+    "gray_to_rgb",
+    "save_image",
     "save_comparison_grid",
-    "seed_everything",
+    "draw_labeled_boxes",
 ]

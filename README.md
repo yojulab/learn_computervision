@@ -1,58 +1,42 @@
-# Part 2-1. 이미지 전처리 (Computer Vision Preprocessing)
+# Book 2. 이미지 전처리 & 컴퓨터 비전 기초 (`learn_cv_preprocessing`)
 
-> **입문자 초(`ch01`) → 입문자 중(`ch02`) → 입문자 상(`ch03`, 구 `ch00`) → Stage A 고전 기술(`ch04`~`ch06`) → Stage B 최신 실무(`ch07`~`ch09`)** 순서로 구성된 실습 저장소입니다.  
-> 모든 챕터는 `ch01_*`부터 시작하며, **`01_beginner.py` · `02_expert.py` · `lab_minimal.ipynb`**에 더해 **4개의 세부 기능 단독 실행 파일(`step01_*.py` ~ `step04_*.py`, 한글 상세 주석 + `cv2.imshow()`/`matplotlib` 시각화)**을 제공합니다.
+스마트 제조 부품 외관 검사, 기울어진 설비 계기판/문서 보정, 저조도 공정 CCTV 프레임 정제를 주제로 **OpenCV · NumPy · Albumentations** 기반 영상 전처리 실습 코드와 교안을 제공합니다.
 
-## 1. 표준 폴더 구조
-
-```text
-learn_computervision/
-├── .env.example
-├── .gitignore
-├── .vscode/              # settings.json, extensions.json, launch.json
-├── README.md
-├── pyproject.toml
-├── requirements.txt      # opencv-python>=4.10,<5.0 + matplotlib>=3.8 포함
-├── chapters/             # ch01(초) -> ch02(중) -> ch03(상) -> ch04~ch06(고전) -> ch07~ch09(최신)
-├── data/                 # images/, raw_8bit/, raw_16bit/, annotations/, shards/, outputs/
-├── dockers/              # 파트 공통 Docker 스택 (part2_dl_app, procps + OpenGL/X11 GUI 지원)
-├── shared/               # env_config.py, cv_backend.py(show_image/plot_and_show_panels), dataset_hub.py
-└── etc/                  # legacy_codes/ 아카이브 및 보조 메모 (etc/README.md 참고)
+```mermaid
+flowchart LR
+    A["Ch01 영상·색공간"] --> B["Ch02 기하변환·ROI"]
+    B --> C["Ch03 히스토그램·필터"]
+    C --> D["Ch04 엣지·컨투어·비디오"]
+    D --> E["Ch05 데이터셋 포맷·EDA"]
+    E --> F["Ch06 증강 파이프라인"]
 ```
 
-## 2. 챕터 구성 (9개 챕터 × 4개 세부 기능 = 36개 `step*.py`)
+## 챕터 구성
 
-| 단계 | 번호 | 디렉터리 | 핵심 실습 데이터 (`data/`) | 핵심 구현 내용 |
-| :---: | :---: | :--- | :--- | :--- |
-| **입문자 초** | `ch01` | [ch01_beginner_low_image_io_and_pixel_canvas](./chapters/ch01_beginner_low_image_io_and_pixel_canvas/README.md) | `raw_8bit/pcb_uneven_light.png`, `images/Edge_detection_betweenPixel_01.png` | 이미지 I/O, `shape`/`dtype`, BGR↔RGB 반전 `imshow()`, `(x,y)`/`[y,x]` ROI 반전, 캔버스 도형·5종 패딩, 다중 패널 그리드 |
-| **입문자 중** | `ch02` | [ch02_beginner_mid_arithmetic_hist_and_legacy_filters](./chapters/ch02_beginner_mid_arithmetic_hist_and_legacy_filters/README.md) | `raw_8bit/pcb_uneven_light.png`, `defect_plate.png` | 포화 연산/오버플로우, `scaleAdd`/`addWeighted`, 256빈 히스토그램·스트레칭, `legacy_codes/embossings.py`·`blurrings_median.py` 원형 재현 |
-| **입문자 상** | `ch03` | [ch03_beginner_high_digital_image_and_kernels](./chapters/ch03_beginner_high_digital_image_and_kernels/README.md) | `images/Edge_detection_betweenPixel_01~02.png`, `raw_8bit/pcb_uneven_light.png` | RGB→Y 휘도, $I=L\times R$, 동시대비 착시, 나이퀴스트 표본화/에일리어싱, 양자화 PSNR, 엠보싱·카툰 합성곱 *(구 `ch00` 내용 유지)* |
-| **Stage A (고전)** | `ch04` | [ch04_classic_color_filter_binarization](./chapters/ch04_classic_color_filter_binarization/README.md) | `raw_8bit/pcb_uneven_light.png` | RGB/BGR/Gray/HSV/CIE-LAB, Mean/Gaussian/Median/Bilateral, HE/CLAHE, Otsu/Adaptive |
-| **Stage A (고전)** | `ch05` | [ch05_classic_edge_morphology_homography](./chapters/ch05_classic_edge_morphology_homography/README.md) | `raw_8bit/defect_plate.png`, `images/lines.png`, `tilted_nameplate.png`, `nameplate_corners.json` | Sobel/Laplacian/Canny, Hesse `(ρ,θ)` Hough 직선 검출, 모폴로지, Contour 특징, Harris+BRIEF, DLT+RANSAC |
-| **Stage A (고전)** | `ch06` | [ch06_classic_augmentation_labeling_balance](./chapters/ch06_classic_augmentation_labeling_balance/README.md) | `raw_8bit/pcb_uneven_light.png`, `voc_sample.xml`, `coco_instances.json` | Flip/Rotate/Crop/Jitter/Noise, LabelImg VOC XML ROI 크롭, 클래스 불균형 리샘플링 |
-| **Stage B (최신)** | `ch07` | [ch07_modern_tensor_denoising_pipeline](./chapters/ch07_modern_tensor_denoising_pipeline/README.md) | `raw_16bit/industrial_hdr_16bit.png`, `raw_8bit/pcb_uneven_light.png` | 16-bit HDR 백분위+로그/감마 톤매핑, `TensorCompose`, Haar 웨이브릿 / NLM, PSNR/SSIM |
-| **Stage B (최신)** | `ch08` | [ch08_modern_foundation_roi_deepmatch_letterbox](./chapters/ch08_modern_foundation_roi_deepmatch_letterbox/README.md) | `raw_8bit/defect_plate.png`, `raw_8bit/tilted_nameplate.png` | Contour vs SAM 프롬프트 ROI, LightGlue 스타일 Sinkhorn 매칭, `LetterboxTransform` |
-| **Stage B (최신)** | `ch09` | [ch09_modern_sync_aug_validation_webdataset](./chapters/ch09_modern_sync_aug_validation_webdataset/README.md) | `coco_instances.json`, `yolo_labels/*.txt`, `auto_label_candidates.jsonl`, `industrial_shard_000.tar` | Mosaic/MixUp/CutMix 동기화, COCO/YOLO 검증, 엔트로피 트리아지·중복 제거, WebDataset 스트리밍 |
+| 챕터 | 주제 | `L1_intro` (`.py`+`.ipynb`) | `L2_practice` | `L3_advanced` | 교안 |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| [ch01_image_color](chapters/ch01_image_color/README.md) | 영상 구조와 색공간 변환 | 3 | 2 | - | [docs/ch01](docs/ch01_image_color.md) |
+| [ch02_geometry_roi](chapters/ch02_geometry_roi/README.md) | 기하 변환과 ROI 처리 | 3 | 2 | - | [docs/ch02](docs/ch02_geometry_roi.md) |
+| [ch03_histogram_filter](chapters/ch03_histogram_filter/README.md) | 히스토그램·필터링·이진화 | 4 | 2 | - | [docs/ch03](docs/ch03_histogram_filter.md) |
+| [ch04_edge_contour_video](chapters/ch04_edge_contour_video/README.md) | 엣지·모폴로지·컨투어·비디오 | 4 | 2 | 1 | [docs/ch04](docs/ch04_edge_contour_video.md) |
+| [ch05_dataset_format_eda](chapters/ch05_dataset_format_eda/README.md) | 비전 데이터셋 포맷과 EDA | 3 | 2 | - | [docs/ch05](docs/ch05_dataset_format_eda.md) |
+| [ch06_augmentation_pipeline](chapters/ch06_augmentation_pipeline/README.md) | 데이터 증강 파이프라인 | 2 | 2 | 1 | [docs/ch06](docs/ch06_augmentation_pipeline.md) |
 
-## 3. Windows OS에서 `cv2.imshow()` · `matplotlib` 시각화 사용법
+## 빠른 실행 가이드 (Headless 안전)
 
-- Part 2 공통 컨테이너(`part2_dl_app`)에는 **`procps`**(Antigravity IDE 연동), **`libgl1`, `libglib2.0-0`, `libsm6`, `libxext6`, `libxrender1`, X11/XCB**, **`opencv-python`**, **`matplotlib`**가 기본 설치되어 있습니다.
-- Windows에서 **VcXsrv(XLaunch)** 실행 시 `Disable access control` 체크 후 기본값(`DISPLAY=host.docker.internal:0.0`)으로 바로 `cv2.imshow()` 창을 볼 수 있으며, X 서버가 꺼져 있으면 크래시 없이 `data/outputs/*.png`로 저장됩니다.
-- 상세 설정: [`dockers/README.md`](./dockers/README.md)
+| 단계 | 명령 | 설명 |
+| :--- | :--- | :--- |
+| 1. 샘플 생성 | `python data/generate_samples.py` | 저조도 부품·계기판·3초 동영상·VOC/COCO/YOLO 생성 |
+| 2. 린트 검사 | `ruff check .` | PEP 8 및 정적 오류 점검 |
+| 3. 통합 검증 | `pytest -v` | 샘플 생성·노트북 1:1·GUI 차단·전 스크립트 실행 검증 |
 
-## 4. 설치 및 실행 가이드
+## 디렉터리 안내
 
-```bash
-# [최초 1회 설치] PART2 공통 컨테이너 (part2_dl_app)
-cd dockers
-./run.sh --profile app up -d --build
-./run.sh test learn_computervision
-
-# 개별 세부 기능 실행 (PYTHONPATH 불필요)
-python chapters/ch01_beginner_low_image_io_and_pixel_canvas/step01_imread_shape_and_bgr_rgb_imshow.py
-python chapters/ch02_beginner_mid_arithmetic_hist_and_legacy_filters/step03_legacy_dual_embossing_max.py
-python chapters/ch03_beginner_high_digital_image_and_kernels/02_expert.py
-
-# 전체 회귀 테스트
-pytest chapters -v
-```
+| 경로 | 역할 |
+| :--- | :--- |
+| [chapters/](chapters/README.md) | Book 2 전체 6개 챕터 실습 코드 및 단계별 README |
+| [docs/](docs/README.md) | Ch.1~Ch.6 상세 이론·실습 Markdown 교안 |
+| [shared/](shared/README.md) | 공통 경로/시드 설정 및 헤드리스 시각화 헬퍼 |
+| [data/](data/README.md) | 합성 샘플 데이터 생성기 안내 |
+| [dockers/](dockers/README.md) | Part 2 공통 Docker Compose 실행 가이드 |
+| [etc/](etc/README.md) | 기존 레거시 코드·챕터·데이터 보관소 |
