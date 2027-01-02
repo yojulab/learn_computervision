@@ -305,7 +305,7 @@ def test_web_ppt_pages_and_code_links() -> None:
             target_clean = target.split("#", 1)[0].split("?", 1)[0]
             if not target_clean:
                 continue
-            if not (html_file.parent / target_clean).resolve().exists():
+            if not (html_file.parent / target_clean.split("?", 1)[0]).resolve().exists():
                 broken_local.append(f"{html_file.relative_to(REPO_ROOT)} -> {target}")
     assert not broken_local, "Broken local links in docs/*.html:\n" + "\n".join(broken_local)
 
