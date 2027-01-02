@@ -1,5 +1,7 @@
 # Chapter 04 - L1 기초 (`L1_intro`)
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch04_edge_contour_video.md](../../../docs/ch04_edge_contour_video.md)
+
 엣지 검출, 모폴로지 연산, 윤곽선(Contour) 추출, OpenCV 비디오 프레임 읽기를 단일 스크립트(`# %%` 셀 단위)로 익힙니다.
 
 ## 파이프라인 흐름

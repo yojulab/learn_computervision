@@ -1,5 +1,7 @@
 # Chapter 02. 기하 변환 & ROI 추출 (Geometry & ROI)
 
+> 상위 허브: [chapters/README.md](../README.md) | 상세 교안: [docs/ch02_geometry_roi.md](../../docs/ch02_geometry_roi.md)
+
 이 챕터는 이미지 크기 조절 시 **보간법(INTER_NEAREST / INTER_LINEAR / INTER_CUBIC)** 차이, 2×3 **어파인 변환(이동·회전·전단)**, 3×3 **원근 변환(Homography)** 을 다루고, 기울어진 계기판 정면 보정기와 **Letterbox 패딩** 기반 ROI 배치 크로퍼를 구현합니다.
 
 ```mermaid

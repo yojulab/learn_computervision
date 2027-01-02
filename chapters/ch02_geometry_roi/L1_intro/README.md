@@ -1,5 +1,7 @@
 # Ch02 L1_intro. 기하 변환 기초
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch02_geometry_roi.md](../../../docs/ch02_geometry_roi.md)
+
 리사이즈 보간법부터 2×3 어파인 행렬, 3×3 원근 호모그래피까지 좌표 매핑의 핵심 원리를 시각적 비교 그리드로 확인합니다.
 
 ```mermaid

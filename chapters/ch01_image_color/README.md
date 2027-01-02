@@ -1,5 +1,7 @@
 # Chapter 01. 이미지 입출력 & 색 공간 (Image I/O & Color Space)
 
+> 상위 허브: [chapters/README.md](../README.md) | 상세 교안: [docs/ch01_image_color.md](../../docs/ch01_image_color.md)
+
 이 챕터는 OpenCV와 NumPy로 이미지를 읽고 저장하는 기초부터 **BGR/RGB 채널 순서**, **Grayscale(BT.601) 변환**, **HSV · CIE-LAB 색 공간 분해**, 그리고 제조 부품의 색상 영역을 안정적으로 분리하는 **HSV 색상 마스킹 CLI** 및 **배치 색 공간 변환기**까지 다룹니다.
 
 ```mermaid

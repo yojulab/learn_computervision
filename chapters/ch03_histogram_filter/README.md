@@ -1,5 +1,7 @@
 # Chapter 03. 히스토그램 · 노이즈 필터 · 이진화 (Histogram, Filter & Thresholding)
 
+> 상위 허브: [chapters/README.md](../README.md) | 상세 교안: [docs/ch03_histogram_filter.md](../../docs/ch03_histogram_filter.md)
+
 불균일 조명과 반사광, 노이즈가 섞인 제조 현장의 이미지를 안정적으로 정규화하기 위해 **포화 연산**, **256-bin 히스토그램**, **HE / CLAHE**, **4종 공간 필터(Mean/Gaussian/Median/Bilateral)**, **Otsu / Adaptive 이진화**를 학습합니다.
 
 ```mermaid

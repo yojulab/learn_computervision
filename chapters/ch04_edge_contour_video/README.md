@@ -1,5 +1,7 @@
 # Chapter 04. 엣지·모폴로지·윤곽선 및 비디오 스트림 처리
 
+> 상위 허브: [chapters/README.md](../README.md) | 상세 교안: [docs/ch04_edge_contour_video.md](../../docs/ch04_edge_contour_video.md)
+
 불균일 조명의 제조 부품 이미지(`part_lowlight.png`)에서 엣지·모폴로지·윤곽선을 검출하고, 합성 컨베이어 영상(`conveyor_3s.mp4`)에서 프레임을 샘플링·병렬 처리하는 단계별 실습 챕터입니다.
 
 ## 학습 흐름

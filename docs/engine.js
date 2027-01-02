@@ -1,4 +1,4 @@
-/* DECK 모션 슬라이드 엔진 — Book 2 (learn_cv_preprocessing)
+/* DECK 모션 슬라이드 엔진 — 이미지 전처리 & 컴퓨터 비전 기초 (learn_cv_preprocessing)
  * 키보드: → Space PageDown Enter = 다음, ← PageUp Backspace = 이전,
  *         O = 목차, P = 발표자 창, F = 전체 화면, B = 블랙아웃, H = 하단 숨김, A = 공개 토글
  * URL 해시: #12 (번호) 또는 #p1-intro / #ch01-concept (슬라이드 id / part 키)
@@ -192,7 +192,7 @@
     const d = slides[cur];
     const nextHash = d.id ? `#${d.id}` : `#${cur + 1}`;
     if (location.hash !== nextHash) history.replaceState(null, '', nextHash);
-    if (d.title) document.title = `${d.title} | Book 2 이미지 전처리 Web PPT`;
+    if (d.title) document.title = `${d.title} | 이미지 전처리 Web PPT`;
     updateChrome();
     triggerMermaid(d.el);
     sync();

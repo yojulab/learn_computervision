@@ -1,12 +1,16 @@
-# Book 2 실습 챕터 허브 (`chapters/`)
+# 실습 챕터 허브 (`chapters/`)
 
 모든 `L1_intro/`는 `# %%` 셀 기반 `.py`와 `.ipynb` 1:1 쌍으로 제공되며, `L2_practice/`와 `L3_advanced/`는 CLI/모듈형 `.py` 전용입니다. 모든 스크립트는 `cv2.imshow()` 없이 헤드리스 환경에서 `output/`에 결과를 저장합니다.
+
+## 1. 난이도 단계 흐름
 
 ```mermaid
 flowchart TD
     L1["L1_intro (개념·단일 기능)"] --> L2["L2_practice (실무 파이프라인)"]
     L2 --> L3["L3_advanced (성능·감사 확장)"]
 ```
+
+## 2. 챕터 디렉터리 안내
 
 | 챕터 | 디렉터리 | 핵심 기술 |
 | :--- | :--- | :--- |

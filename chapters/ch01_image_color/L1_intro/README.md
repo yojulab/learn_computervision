@@ -1,5 +1,7 @@
 # Ch01 L1_intro. 이미지 I/O와 색 공간 기초
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch01_image_color.md](../../../docs/ch01_image_color.md)
+
 이 폴더의 스크립트는 `# %%` 셀 구분자로 작성되어 있으며, 단독 실행 시 `ensure_samples()`를 호출해 합성 데이터를 자동 준비하고 비교 그리드를 `output/ch01_image_color/` 아래에 저장합니다.
 
 ```mermaid

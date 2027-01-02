@@ -1,4 +1,4 @@
-"""Book 2 (learn_cv_preprocessing) 공통 모듈 패키지."""
+"""이미지 전처리 & 컴퓨터 비전 기초 (learn_cv_preprocessing) 공통 모듈 패키지."""
 
 from shared.config import DATA_DIR, OUTPUT_DIR, REPO_ROOT, SAMPLES_DIR, ensure_samples, set_seed
 from shared.viz_utils import (

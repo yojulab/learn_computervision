@@ -9,7 +9,7 @@
     theme: 'night',
     dots: true,
     noChrome: true,
-    title: 'Book 2. 이미지 전처리 & 컴퓨터 비전 기초 (3 Parts · 6 Chapters)',
+    title: '이미지 전처리 & 컴퓨터 비전 기초 (3 Parts · 6 Chapters)',
     notes: '메인 강의 웹 PPT 표지입니다. 좌우 방향키/Space로 이동하며 O키로 전체 목차를 열 수 있습니다. 연습문제와 긴 코드는 제외하고 GitHub 링크로 연결했습니다.',
     build(el, A) {
       const tag = h('div', 'row abs', el);

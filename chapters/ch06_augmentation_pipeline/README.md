@@ -1,5 +1,7 @@
 # Chapter 06. 정규화·데이터 증강(Albumentations) 파이프라인
 
+> 상위 허브: [chapters/README.md](../README.md) | 상세 교안: [docs/ch06_augmentation_pipeline.md](../../docs/ch06_augmentation_pipeline.md)
+
 딥러닝 입력 텐서 변환(NCHW 정규화)부터 Albumentations 2.x 기반 바운딩박스 동기화 증강, 배치 E2E 전처리 러너, 시드 재현성·유효성 감사까지 다룹니다.
 
 ## 학습 흐름

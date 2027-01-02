@@ -1,5 +1,7 @@
 # Chapter 04 - L3 심화 (`L3_advanced`)
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch04_edge_contour_video.md](../../../docs/ch04_edge_contour_video.md)
+
 디스크/카메라 I/O 대기를 줄이기 위해 `threading`과 제한된 크기의 `queue.Queue`로 Producer-Consumer 파이프라인을 구성합니다.
 
 ## 아키텍처

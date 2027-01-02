@@ -1,4 +1,4 @@
-"""Book 2 (learn_cv_preprocessing) 테스트용 합성 데이터 자동 생성기.
+"""이미지 전처리 & 컴퓨터 비전 기초 (learn_cv_preprocessing) 테스트용 합성 데이터 자동 생성기.
 
 생성 자산 (`data/samples/`):
 1. part_lowlight.png            : 불균일 조명·조명 반사·결함/색상 부품이 포함된 제조 이미지

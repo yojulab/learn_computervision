@@ -1,4 +1,4 @@
-"""Book 2 (learn_cv_preprocessing) 전역 설정 및 경로 상수."""
+"""이미지 전처리 & 컴퓨터 비전 기초 (learn_cv_preprocessing) 전역 설정 및 경로 상수."""
 
 from __future__ import annotations
 

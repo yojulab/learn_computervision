@@ -45,8 +45,8 @@
     chap: '다음 학습 로드맵',
     theme: 'night',
     dots: true,
-    title: 'Book 2 완주 요약 & 다음 학습 로드맵 (Book 1 → Book 3 → Book 4)',
-    notes: '이미지 전처리(Book 2)에서 만든 깨끗한 텐서와 라벨이 다음 교재들(Book 1 CNN, Book 3 YOLO/트래킹, Book 4 경량화/서빙)로 어떻게 이어지는지 안내합니다.',
+    title: '완주 요약 & 다음 학습 로드맵 (이미지 전처리 → 딥러닝 기초 · CNN → 탐지 · 트래킹 → 경량화 · 서빙)',
+    notes: '이미지 전처리(learn_cv_preprocessing)에서 만든 깨끗한 텐서와 라벨이 딥러닝 기초 · CNN(learn_dl_cnn_core), 탐지 · 트래킹(learn_detection_tracking), 경량화 · 서빙(learn_optimization_mlops)으로 어떻게 이어지는지 안내합니다.',
     build(el, A) {
       const T = title(el, 'CLOSING · NEXT LEARNING ROADMAP', '깨끗한 데이터를 만들었으니, 이제 <span class="hl">모델링·탐지·서빙</span>으로', { y: 48 });
       A(T.t, 'up', 0, { dur: 0.4 });
@@ -55,10 +55,10 @@
         x: 100, y: 202, w: 1720, h: 268, pad: 20,
         title: 'Part 2 AI 비전 시리즈 전체 로드맵',
         svg: UI.chainSvg([
-          { badge: '현재 완주', title: 'Book 2 · 전처리', sub: 'OpenCV · EDA · 증강', tone: 'green' },
-          { badge: 'NEXT 1', title: 'Book 1 · 딥러닝 기초', sub: 'CNN · MNIST · Grad-CAM', tone: 'blue' },
-          { badge: 'NEXT 2', title: 'Book 3 · 탐지·트래킹', sub: '전이학습 · YOLO · ByteTrack', tone: 'violet' },
-          { badge: 'NEXT 3', title: 'Book 4 · 경량화·서빙', sub: '양자화 · ONNX · FastAPI', tone: 'amber' },
+          { badge: '현재 완주', title: '이미지 전처리', sub: 'learn_cv_preprocessing', tone: 'green' },
+          { badge: 'NEXT 1', title: '딥러닝 기초 · CNN', sub: 'learn_dl_cnn_core', tone: 'blue' },
+          { badge: 'NEXT 2', title: '탐지 · 트래킹', sub: 'learn_detection_tracking', tone: 'violet' },
+          { badge: 'NEXT 3', title: '경량화 · 서빙', sub: 'learn_optimization_mlops', tone: 'amber' },
         ], { dark: true, boxH: 118, gap: 62 }),
         boxH: 188,
       });
@@ -68,13 +68,13 @@
       tblCard.innerHTML = `<div class="table-wrapper" tabindex="0" role="region" aria-label="다음 학습 저장소 로드맵 표">
         <table class="tbl">
           <thead>
-            <tr><th scope="col" style="width:140px">교재</th><th scope="col" style="width:320px">저장소명</th><th scope="col">핵심 학습 내용</th><th scope="col" style="width:240px">GitHub 링크</th></tr>
+            <tr><th scope="col" style="width:190px">과정</th><th scope="col" style="width:320px">저장소명</th><th scope="col">핵심 학습 내용</th><th scope="col" style="width:240px">GitHub 링크</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Book 2</th><td><b>learn_cv_preprocessing</b></td><td>OpenCV 색공간·기하·필터·컨투어·포맷 EDA·증강 (현재)</td><td><a class="code-link-pill l2" href="https://github.com/yojulab/learn_cv_preprocessing" target="_blank" rel="noopener noreferrer">📂 현재 저장소 ↗</a></td></tr>
-            <tr><th scope="row">Book 1</th><td><b>learn_dl_cnn_core</b></td><td>퍼셉트론·역전파·PyTorch MNIST·CNN·Grad-CAM</td><td><a class="code-link-pill py" href="https://github.com/yojulab/learn_dl_cnn_core" target="_blank" rel="noopener noreferrer">📂 Book 1 이동 ↗</a></td></tr>
-            <tr><th scope="row">Book 3</th><td><b>learn_detection_tracking</b></td><td>ResNet/ViT 전이학습·IoU/NMS/mAP·YOLO·SORT/ByteTrack</td><td><a class="code-link-pill py" href="https://github.com/yojulab/learn_detection_tracking" target="_blank" rel="noopener noreferrer">📂 Book 3 이동 ↗</a></td></tr>
-            <tr><th scope="row">Book 4</th><td><b>learn_optimization_mlops</b></td><td>Optimizer·AMP·프루닝·양자화·ONNX·FastAPI 서빙</td><td><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_optimization_mlops" target="_blank" rel="noopener noreferrer">📂 Book 4 이동 ↗</a></td></tr>
+            <tr><th scope="row">이미지 전처리</th><td><b>learn_cv_preprocessing</b></td><td>OpenCV 색공간·기하·필터·컨투어·포맷 EDA·증강 (현재)</td><td><a class="code-link-pill l2" href="https://github.com/yojulab/learn_cv_preprocessing" target="_blank" rel="noopener noreferrer">📂 현재 저장소 ↗</a></td></tr>
+            <tr><th scope="row">딥러닝 기초 · CNN</th><td><b>learn_dl_cnn_core</b></td><td>퍼셉트론·역전파·PyTorch MNIST·CNN·Grad-CAM</td><td><a class="code-link-pill py" href="https://github.com/yojulab/learn_dl_cnn_core" target="_blank" rel="noopener noreferrer">📂 저장소 이동 ↗</a></td></tr>
+            <tr><th scope="row">탐지 · 트래킹</th><td><b>learn_detection_tracking</b></td><td>ResNet/ViT 전이학습·IoU/NMS/mAP·YOLO·SORT/ByteTrack</td><td><a class="code-link-pill py" href="https://github.com/yojulab/learn_detection_tracking" target="_blank" rel="noopener noreferrer">📂 저장소 이동 ↗</a></td></tr>
+            <tr><th scope="row">경량화 · 서빙</th><td><b>learn_optimization_mlops</b></td><td>Optimizer·AMP·프루닝·양자화·ONNX·FastAPI 서빙</td><td><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_optimization_mlops" target="_blank" rel="noopener noreferrer">📂 저장소 이동 ↗</a></td></tr>
           </tbody>
         </table>
       </div>`;

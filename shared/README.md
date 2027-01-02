@@ -1,6 +1,8 @@
-# Book 2 공통 모듈 (`shared/`)
+# 공통 모듈 허브 (`shared/`)
 
 모든 챕터가 공통으로 재사용하는 경로/시드 설정 및 헤드리스 시각화 헬퍼입니다.
+
+## 1. 모듈 의존 관계
 
 ```mermaid
 flowchart LR
@@ -8,6 +10,8 @@ flowchart LR
     S --> V["shared/viz_utils.py"]
     C --> G["data/generate_samples.py"]
 ```
+
+## 2. 제공 모듈 목록
 
 | 모듈 | 주요 심볼 | 역할 |
 | :--- | :--- | :--- |

@@ -1,5 +1,7 @@
 # Chapter 06 - L3 심화 (`L3_advanced`)
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch06_augmentation_pipeline.md](../../../docs/ch06_augmentation_pipeline.md)
+
 증강 파이프라인이 동일 시드에서 동일한 이미지 바이트(SHA-256 해시)와 바운딩박스를 생성하는지, 그리고 변환된 모든 박스가 이미지 경계 내에 있는지 자동 감사합니다.
 
 ## 감사 흐름

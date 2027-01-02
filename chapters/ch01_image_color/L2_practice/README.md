@@ -1,5 +1,7 @@
 # Ch01 L2_practice. HSV 마스킹 & 배치 색 공간 변환 CLI
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch01_image_color.md](../../../docs/ch01_image_color.md)
+
 기초 개념을 실무형 명령줄 도구(`argparse`)로 확장합니다. 모든 스크립트는 인자 없이 실행해도 기본 샘플 데이터(`data/samples/`)를 사용해 정상 종료됩니다.
 
 ```mermaid

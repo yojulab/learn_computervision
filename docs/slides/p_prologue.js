@@ -12,9 +12,9 @@
     chap: '강사 소개 & 과정 안내',
     theme: 'paper',
     title: "Let's AX. — 오상훈 대표 프로필 & 초급자 수강 가이드",
-    notes: '강사 소개와 함께 Python 기초만 알고 있어도 OpenCV·Albumentations 전처리를 차근차근 따라올 수 있도록 설계된 Book 2 구성을 안내합니다.',
+    notes: '강사 소개와 함께 Python 기초만 알고 있어도 OpenCV·Albumentations 전처리를 차근차근 따라올 수 있도록 설계된 과정 구성을 안내합니다.',
     build(el, A) {
-      const T = title(el, "LET'S AX. · BOOK 2 ORIENTATION", '오상훈 대표 <span class="hb">프로필 &amp; 초급자 수강 가이드</span>', { y: 44 });
+      const T = title(el, "LET'S AX. · ORIENTATION", '오상훈 대표 <span class="hb">프로필 &amp; 초급자 수강 가이드</span>', { y: 44 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
       const left = card(el, { x: 100, y: 185, w: 500, h: 735, pad: 18 });

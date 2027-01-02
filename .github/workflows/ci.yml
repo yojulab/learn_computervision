@@ -1,10 +1,10 @@
-name: Book 2 CI (learn_cv_preprocessing)
+name: CI (learn_cv_preprocessing)
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
 
 jobs:
   verify:

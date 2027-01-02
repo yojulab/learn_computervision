@@ -1,5 +1,7 @@
 # Chapter 06 - L2 실습 (`L2_practice`)
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch06_augmentation_pipeline.md](../../../docs/ch06_augmentation_pipeline.md)
+
 객체 검출 학습용 바운딩박스 동기화 증강과 `Raw -> Clean -> Augment` 일괄 전처리 러너를 구현합니다.
 
 ## E2E 실행 구조

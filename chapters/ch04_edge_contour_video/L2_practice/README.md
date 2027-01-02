@@ -1,5 +1,7 @@
 # Chapter 04 - L2 실습 (`L2_practice`)
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch04_edge_contour_video.md](../../../docs/ch04_edge_contour_video.md)
+
 기초 영상 처리 기법을 조합해 결함 후보 ROI를 자동 크롭하고, 컨베이어 영상에서 움직임이 있는 키프레임만 선별 저장합니다.
 
 ## 동작 구조

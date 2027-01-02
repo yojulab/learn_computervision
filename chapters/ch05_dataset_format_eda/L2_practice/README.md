@@ -1,5 +1,7 @@
 # Chapter 05 - L2 실습 (`L2_practice`)
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch05_dataset_format_eda.md](../../../docs/ch05_dataset_format_eda.md)
+
 학습 파이프라인 투입 전에 필수적인 포맷 변환(COCO → YOLO)과 이상 어노테이션 탐지(EDA)를 자동화합니다.
 
 ## 검증 워크플로우

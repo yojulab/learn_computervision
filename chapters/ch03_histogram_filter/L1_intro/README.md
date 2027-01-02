@@ -1,5 +1,7 @@
 # Ch03 L1_intro. 히스토그램 · 필터 · 이진화 기초
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch03_histogram_filter.md](../../../docs/ch03_histogram_filter.md)
+
 저조도 및 반사광 환경에서 이미지의 밝기 분포를 진단하고, 대비 개선·노이즈 제거·전경 분리를 단계별로 실험합니다.
 
 ```mermaid

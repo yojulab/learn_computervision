@@ -1,5 +1,7 @@
 # Chapter 05 - L1 기초 (`L1_intro`)
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch05_dataset_format_eda.md](../../../docs/ch05_dataset_format_eda.md)
+
 세 가지 표준 객체 검출 포맷의 바운딩박스 표현 차이를 직접 파싱하고 `batch_parts/part_01.png` 위에 오버레이합니다.
 
 ## 좌표 변환 관계

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "learn-cv-preprocessing"
 version = "1.0.0"
-description = "Book 2. 이미지 전처리 & 컴퓨터 비전 기초 — OpenCV·NumPy·Albumentations 실전 실습 및 교안 저장소"
+description = "이미지 전처리 & 컴퓨터 비전 기초 — OpenCV·NumPy·Albumentations 실전 실습 및 교안 저장소"
 requires-python = ">=3.11"
 dependencies = [
     "opencv-python-headless>=4.10.0,<5.0.0",

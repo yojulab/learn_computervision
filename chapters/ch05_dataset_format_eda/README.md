@@ -1,5 +1,7 @@
 # Chapter 05. 데이터셋 포맷(VOC/COCO/YOLO) 및 품질 EDA
 
+> 상위 허브: [chapters/README.md](../README.md) | 상세 교안: [docs/ch05_dataset_format_eda.md](../../docs/ch05_dataset_format_eda.md)
+
 객체 검출 대표 어노테이션 포맷인 Pascal VOC XML, COCO JSON, YOLO TXT의 좌표 체계를 이해하고, 상호 변환 및 데이터셋 품질 진단(불균형, 라벨 누락, 초소형·경계 이탈 박스)을 자동화합니다.
 
 ## 학습 흐름

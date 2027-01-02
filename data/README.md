@@ -1,6 +1,8 @@
-# Book 2 샘플 데이터 가이드 (`data/`)
+# 샘플 데이터 허브 (`data/`)
 
 외부 다운로드 없이 모든 실습을 즉시 실행할 수 있도록 `generate_samples.py`가 합성 데이터를 `data/samples/`에 생성합니다.
+
+## 1. 샘플 데이터 생성 흐름
 
 ```mermaid
 flowchart LR
@@ -9,6 +11,8 @@ flowchart LR
     GEN --> VID["conveyor_3s.mp4"]
     GEN --> ANN["VOC XML / COCO JSON / YOLO TXT"]
 ```
+
+## 2. 산출 파일 목록
 
 | 산출 파일 | 용도 | 생성 스크립트 |
 | :--- | :--- | :--- |

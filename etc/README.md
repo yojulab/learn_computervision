@@ -1,6 +1,8 @@
 # 레거시 보관 디렉터리 (`etc/`)
 
-Book 2 표준 명세(`learn_cv_preprocessing`) 재편 이전의 챕터, 공유 유틸리티, 샘플 이미지를 유실 없이 보관합니다.
+표준 명세(`learn_cv_preprocessing`) 재편 이전의 챕터, 공유 유틸리티, 샘플 이미지를 유실 없이 보관합니다.
+
+## 1. 아카이브 구조
 
 ```mermaid
 flowchart LR
@@ -8,6 +10,8 @@ flowchart LR
     OLD --> LS["legacy_shared/"]
     OLD --> LD["legacy_datas/"]
 ```
+
+## 2. 보관 디렉터리 목록
 
 | 경로 | 보관 내용 |
 | :--- | :--- |

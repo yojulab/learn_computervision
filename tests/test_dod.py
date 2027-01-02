@@ -1,8 +1,9 @@
-"""Book 2 (learn_cv_preprocessing) Definition of Done (DoD) 자동 검증 테스트."""
+"""이미지 전처리 & 컴퓨터 비전 기초 (learn_cv_preprocessing) DoD 자동 검증 테스트."""
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -16,6 +17,45 @@ CHAPTERS_DIR = REPO_ROOT / "chapters"
 DOCS_DIR = REPO_ROOT / "docs"
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 MERMAID_BLOCK_RE = re.compile(r"```mermaid\s*(.*?)```", re.DOTALL)
+BOOK_TOKEN_RE = re.compile(r"\bbook\s*[_-]?\s*[0-9]+\b", re.IGNORECASE)
+BOOK_FILE_RE = re.compile(r"book[0-9]", re.IGNORECASE)
+DURATION_TOKENS = ("48시간", "6일", "08:00:00", "(0.5h)", "일일 과제")
+TEXT_SUFFIXES = {
+    ".py",
+    ".md",
+    ".html",
+    ".js",
+    ".css",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".txt",
+    ".json",
+    ".example",
+    ".sh",
+}
+
+
+def _iter_repo_files() -> list[Path]:
+    """아카이브·캐시·.git을 제외한 저장소 내 텍스트 파일을 열거합니다."""
+    files: list[Path] = []
+    skip_dirs = {".git", ".pytest_cache", "__pycache__", "output"}
+    for root, dirs, filenames in os.walk(REPO_ROOT):
+        rel_root = Path(root).relative_to(REPO_ROOT)
+        dirs[:] = [
+            d
+            for d in dirs
+            if d not in skip_dirs
+            and not (rel_root == Path("etc") and d.startswith("legacy"))
+            and not (rel_root == Path("data") and d == "samples")
+        ]
+        for fname in filenames:
+            path = Path(root) / fname
+            rel = path.relative_to(REPO_ROOT)
+            if rel == Path("tests/test_dod.py"):
+                continue
+            files.append(path)
+    return sorted(files)
 
 
 def test_generate_samples_outputs() -> None:
@@ -109,6 +149,54 @@ def test_all_chapter_and_subchapter_readmes_have_diagrams_and_tables() -> None:
     assert not errors, "README diagram/table check failed:\n" + "\n".join(errors)
 
 
+def test_root_readme_standard_template() -> None:
+    """루트 README.md가 표준 4개 섹션 제목과 2개 이상의 Mermaid 다이어그램을 포함하는지 검증합니다."""
+    text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    required_headings = (
+        "## 1. 전체 학습 아키텍처",
+        "## 2. 표준 디렉터리 구조 및 허브 문서",
+        "## 3. 챕터별 교안 및 실습 코드 맵",
+        "## 4. 설치 및 실행 가이드",
+    )
+    for heading in required_headings:
+        assert heading in text, f"Missing heading in README.md: {heading}"
+    blocks = MERMAID_BLOCK_RE.findall(text)
+    assert len(blocks) >= 2, f"Expected >= 2 Mermaid blocks in README.md, found {len(blocks)}"
+
+
+def test_workflows_only_main_branch() -> None:
+    """.github/workflows/*.yml에서 develop 브랜치 트리거가 제거되었는지 검증합니다."""
+    workflow_files = sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml"))
+    assert workflow_files, "No workflow YAML files found"
+    for wf in workflow_files:
+        text = wf.read_text(encoding="utf-8")
+        assert "develop" not in text, f"Forbidden 'develop' reference found in {wf}"
+
+
+def test_zero_book_numbering_and_duration_tokens() -> None:
+    """저장소 내 Book 번호 표기, book[0-9] 파일명, 교육 기간/일차 표기가 0건인지 검증합니다."""
+    book_hits: list[str] = []
+    name_hits: list[str] = []
+    duration_hits: list[str] = []
+
+    for path in _iter_repo_files():
+        rel = path.relative_to(REPO_ROOT)
+        if BOOK_FILE_RE.search(path.name):
+            name_hits.append(str(rel))
+        if path.suffix not in TEXT_SUFFIXES and path.name not in {"Dockerfile", ".env.example"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if BOOK_TOKEN_RE.search(text):
+            book_hits.append(str(rel))
+        for tok in DURATION_TOKENS:
+            if tok in text:
+                duration_hits.append(f"{rel} contains {tok!r}")
+
+    assert not name_hits, "Files matching book[0-9]:\n" + "\n".join(name_hits)
+    assert not book_hits, "Book numbering tokens found:\n" + "\n".join(book_hits)
+    assert not duration_hits, "Duration/day tokens found:\n" + "\n".join(duration_hits)
+
+
 def test_docs_and_readme_no_broken_relative_links() -> None:
     """핵심 Markdown 문서 내 깨진 내부 상대 경로 링크가 0건인지 검증합니다."""
     md_files = [
@@ -164,6 +252,14 @@ def test_web_ppt_pages_and_code_links() -> None:
     missing = [str(p.relative_to(REPO_ROOT)) for p in required_files if not p.exists()]
     assert not missing, f"Missing Web PPT files: {missing}"
 
+    index_html = (DOCS_DIR / "index.html").read_text(encoding="utf-8")
+    home_sub_match = re.search(r'<p class="home-sub">(.*?)</p>', index_html, re.DOTALL)
+    assert home_sub_match, "Missing .home-sub paragraph in docs/index.html"
+    assert "Part 1" not in home_sub_match.group(1), "Part 1 summary line left in .home-sub"
+    assert ">선수 지식<" in index_html, "Missing '>선수 지식<' label in docs/index.html"
+    for banned_hero in ("초급자 선수 지식", "실행 환경", "실행 ("):
+        assert banned_hero not in index_html, f"Banned hero text {banned_hero!r} in docs/index.html"
+
     slide_files = sorted((DOCS_DIR / "slides").glob("*.js"))
     for sf in [DOCS_DIR / "index.html", *slide_files]:
         txt = sf.read_text(encoding="utf-8")
@@ -216,7 +312,7 @@ def test_web_ppt_pages_and_code_links() -> None:
     # Ensure Web PPT & viz pages use pure SVG diagrams (zero Mermaid foreignObject clipping)
     for html_file in [*sorted(DOCS_DIR.glob("*.html")), *sorted((DOCS_DIR / "viz").glob("*.html"))]:
         txt = html_file.read_text(encoding="utf-8")
-        assert "pre class=\"mermaid\"" not in txt, f"Legacy Mermaid block left in {html_file}"
+        assert 'pre class="mermaid"' not in txt, f"Legacy Mermaid block left in {html_file}"
         assert "<foreignObject" not in txt, f"foreignObject found in {html_file}"
         if html_file.parent.name == "viz":
             assert "<svg " in txt and "</svg>" in txt, f"Missing inline SVG diagram in {html_file}"
