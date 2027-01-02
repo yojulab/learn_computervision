@@ -118,8 +118,8 @@
       const T = title(el, 'PART 3 · CH.05 FORMATS & EDA CHECKLIST', '학습 전 반드시 잡아야 할 <span class="hv">4대 라벨 결함(EDA)</span>', { y: 46 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const c1 = card(el, { x: 100, y: 205, w: 1720, h: 270, pad: 22 });
-      c1.innerHTML = `<div class="h4" style="margin-bottom:10px">1. 3대 포맷 핵심 규격 비교</div>
+      const c1 = card(el, { x: 100, y: 205, w: 1720, h: 270, pad: 16 });
+      c1.innerHTML = `<div class="h4" style="margin-bottom:8px">1. 3대 포맷 핵심 규격 비교</div>
         <div class="table-wrapper" tabindex="0" role="region" aria-label="3대 어노테이션 포맷 규격표">
           <table class="tbl tbl-sm">
             <thead><tr><th scope="col">포맷</th><th scope="col">좌표 형식</th><th scope="col">단위</th><th scope="col">클래스 ID</th><th scope="col">파일 구성</th></tr></thead>
@@ -240,7 +240,7 @@
 
       const svgCard = card(el, { x: 100, y: 492, w: 1720, h: 344, pad: 22 });
       svgCard.innerHTML = `<div class="h4" style="margin-bottom:8px">2. 이미지와 BBox 동기화 증강 (AlbumentationsX)</div>
-        <div class="svg-diagram-wrap" style="height:265px">
+        <div class="svg-diagram-wrap" style="height:252px">
           <svg viewBox="0 0 1560 230" role="img" aria-label="기하 증강 시 BBox 미동기화 실패 vs AlbumentationsX 동기화 성공 비교 도식">
             <rect x="20" y="15" width="460" height="200" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
             <text x="250" y="46" text-anchor="middle" font-size="18" font-weight="800" fill="#0F1B3D">원본 이미지 + 정답 박스</text>
