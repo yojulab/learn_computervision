@@ -4,6 +4,7 @@ Part 2의 **5개 저장소는 단일 Docker 이미지(`yojulab/part2-dl-lab:late
 
 - **핵심 패키지 버전 정렬**: `Python 3.12` · `NumPy >= 2.2.6` · `PyTorch >= 2.16.0` · `OpenCV >= 5.1.0.95` · **`AlbumentationsX >= 2.7.0`**
 - **Label Studio (pip 설치)**: [공식 가이드](https://github.com/HumanSignal/label-studio#install-locally-with-pip) 방식으로 컨테이너 내 격리 환경(`/opt/label-studio`)에 설치하고 `/usr/local/bin/label-studio`에 연결해 **`http://localhost:8080`** 으로 자동 기동합니다.
+- **통합 컨테이너를 쓰는 이유 & 한계**: 저장소별로 OpenCV·NumPy·AlbumentationsX 버전이 어긋나 발생하는 `AttributeError`/ABI 충돌을 단일 이미지와 공유 볼륨으로 해결합니다. 다만 개발·실습 편의를 위한 통합 이미지이므로, **운영 배포 시에는 추론 전용 경량 멀티스테이지 이미지로 분리**하고 보안·비밀키 관리·비루트 사용자 실행을 적용해야 합니다.
 
 ```mermaid
 flowchart LR

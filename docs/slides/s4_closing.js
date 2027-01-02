@@ -17,19 +17,19 @@
         <table class="tbl tbl-sm">
           <thead>
             <tr>
-              <th scope="col" style="width:310px">내가 겪은 현장 문제</th>
-              <th scope="col" style="width:260px">추천 해결 기법</th>
-              <th scope="col">왜 이걸 써야 할까요?</th>
-              <th scope="col" style="width:260px">참고 코드 링크</th>
+              <th scope="col" style="width:310px">현장 문제 · 업무 예시</th>
+              <th scope="col" style="width:240px">추천 해결 기법</th>
+              <th scope="col">해결 원리 &amp; 남은 한계(주의점)</th>
+              <th scope="col" style="width:250px">참고 코드 링크</th>
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">색깔이 조명 따라 달라짐</th><td><b>HSV 마스킹</b></td><td>RGB는 밝기와 색이 섞여 있지만 HSV는 색상(H)만 분리</td><td>${codeLinkPill('l2', 'hsv_color_masking', 'chapters/ch01_image_color/L2_practice/hsv_color_masking_cli.py')}</td></tr>
-            <tr><th scope="row">계기판·문서가 비뚤어짐</th><td><b>4점 Homography</b></td><td>원근 왜곡을 펴서 정면 사각형으로 변환</td><td>${codeLinkPill('l2', 'gauge_rectifier', 'chapters/ch02_geometry_roi/L2_practice/gauge_perspective_rectifier.py')}</td></tr>
-            <tr><th scope="row">어둡고 반사 노이즈가 심함</th><td><b>LAB CLAHE + Bilateral</b></td><td>명도(L)만 국소 보정하고 엣지를 살리며 잡음 완화</td><td>${codeLinkPill('l2', 'lowlight_denoiser', 'chapters/ch03_histogram_filter/L2_practice/lowlight_denoiser.py')}</td></tr>
-            <tr><th scope="row">스크래치 결함만 따고 싶음</th><td><b>모폴로지 + Contour</b></td><td>잔 잡음을 지우고 면적 조건으로 결함 ROI만 크롭</td><td>${codeLinkPill('l2', 'defect_roi_extractor', 'chapters/ch04_edge_contour_video/L2_practice/defect_roi_extractor.py')}</td></tr>
-            <tr><th scope="row">COCO를 YOLO로 학습해야 함</th><td><b>좌표 변환 + EDA 진단</b></td><td><code>cx,cy,w,h</code> 정규화와 누락·이탈 박스 사전 차단</td><td>${codeLinkPill('l2', 'coco_to_yolo', 'chapters/ch05_dataset_format_eda/L2_practice/coco_to_yolo_converter.py')}</td></tr>
-            <tr><th scope="row">증강했더니 박스가 엉뚱한 곳에 감</th><td><b>AlbumentationsX 동기화</b></td><td>이미지·BBox 동시 변환 및 <code>min_visibility</code> 필터</td><td>${codeLinkPill('l2', 'bbox_sync_aug', 'chapters/ch06_augmentation_pipeline/L2_practice/bbox_sync_augmentor.py')}</td></tr>
+            <tr><th scope="row">조명 따라 색이 변함 (부품 선별)</th><td><b>HSV 마스킹</b></td><td>H 채널 분리로 조명 혼재 해결 (저채도 반사광은 S/V 튜닝 필요)</td><td>${codeLinkPill('l2', 'hsv_color_masking', 'chapters/ch01_image_color/L2_practice/hsv_color_masking_cli.py')}</td></tr>
+            <tr><th scope="row">계기판·송장이 비뚤어짐 (OCR)</th><td><b>4점 Homography</b></td><td>원근 사다리꼴 정면 복원 (꼭짓점 순서·곡면 왜곡 주의)</td><td>${codeLinkPill('l2', 'gauge_rectifier', 'chapters/ch02_geometry_roi/L2_practice/gauge_perspective_rectifier.py')}</td></tr>
+            <tr><th scope="row">어둡고 반사 노이즈 심함 (라인)</th><td><b>LAB CLAHE + Bilateral</b></td><td>HE 과포화·엣지 뭉개짐 해결 (고해상도 실시간 연산 비용 주의)</td><td>${codeLinkPill('l2', 'lowlight_denoiser', 'chapters/ch03_histogram_filter/L2_practice/lowlight_denoiser.py')}</td></tr>
+            <tr><th scope="row">스크래치 결함만 추출 (PCB/금속)</th><td><b>모폴로지 + Contour</b></td><td>노이즈 제거 후 좌표화 (복잡 텍스처 오탐은 모델과 결합)</td><td>${codeLinkPill('l2', 'defect_roi_extractor', 'chapters/ch04_edge_contour_video/L2_practice/defect_roi_extractor.py')}</td></tr>
+            <tr><th scope="row">COCO→YOLO 변환·오류 (탐지)</th><td><b>좌표 변환 + EDA 진단</b></td><td>규격 통합·누락/이탈 사전 차단 (오분류는 사람 검수 필수)</td><td>${codeLinkPill('l2', 'coco_to_yolo', 'chapters/ch05_dataset_format_eda/L2_practice/coco_to_yolo_converter.py')}</td></tr>
+            <tr><th scope="row">증강 후 박스 밀림 (소량 결함)</th><td><b>AlbumentationsX 동기화</b></td><td>이미지·BBox 동시 변환·잘림 제거 (의미 파괴 변환 배제)</td><td>${codeLinkPill('l2', 'bbox_sync_aug', 'chapters/ch06_augmentation_pipeline/L2_practice/bbox_sync_augmentor.py')}</td></tr>
           </tbody>
         </table>
       </div>`;
@@ -68,13 +68,13 @@
       tblCard.innerHTML = `<div class="table-wrapper" tabindex="0" role="region" aria-label="다음 학습 저장소 로드맵 표">
         <table class="tbl">
           <thead>
-            <tr><th scope="col" style="width:190px">과정</th><th scope="col" style="width:320px">저장소명</th><th scope="col">핵심 학습 내용</th><th scope="col" style="width:240px">GitHub 링크</th></tr>
+            <tr><th scope="col" style="width:190px">과정</th><th scope="col" style="width:300px">저장소명</th><th scope="col">본 과정의 한계 → 다음 과정에서 해결하는 점</th><th scope="col" style="width:230px">GitHub 링크</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">이미지 전처리</th><td><b>learn_cv_preprocessing</b></td><td>OpenCV 색공간·기하·필터·컨투어·포맷 EDA·증강 (현재)</td><td><a class="code-link-pill l2" href="https://github.com/yojulab/learn_cv_preprocessing" target="_blank" rel="noopener noreferrer">📂 현재 저장소 ↗</a></td></tr>
-            <tr><th scope="row">딥러닝 기초 · CNN</th><td><b>learn_dl_cnn_core</b></td><td>퍼셉트론·역전파·PyTorch MNIST·CNN·Grad-CAM</td><td><a class="code-link-pill py" href="https://github.com/yojulab/learn_dl_cnn_core" target="_blank" rel="noopener noreferrer">📂 저장소 이동 ↗</a></td></tr>
-            <tr><th scope="row">탐지 · 트래킹</th><td><b>learn_detection_tracking</b></td><td>ResNet/ViT 전이학습·IoU/NMS/mAP·YOLO·SORT/ByteTrack</td><td><a class="code-link-pill py" href="https://github.com/yojulab/learn_detection_tracking" target="_blank" rel="noopener noreferrer">📂 저장소 이동 ↗</a></td></tr>
-            <tr><th scope="row">경량화 · 서빙</th><td><b>learn_optimization_mlops</b></td><td>Optimizer·AMP·프루닝·양자화·ONNX·FastAPI 서빙</td><td><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_optimization_mlops" target="_blank" rel="noopener noreferrer">📂 저장소 이동 ↗</a></td></tr>
+            <tr><th scope="row">이미지 전처리</th><td><b>learn_cv_preprocessing</b></td><td>규칙 기반 전처리·라벨 EDA·증강 텐서 완성 (모델 학습 미포함)</td><td><a class="code-link-pill l2" href="https://github.com/yojulab/learn_cv_preprocessing" target="_blank" rel="noopener noreferrer">📂 현재 저장소 ↗</a></td></tr>
+            <tr><th scope="row">딥러닝 기초 · CNN</th><td><b>learn_dl_cnn_core</b></td><td>규칙 기반의 복잡 결함 한계 → CNN 특징 학습·Grad-CAM으로 해결</td><td><a class="code-link-pill py" href="https://github.com/yojulab/learn_dl_cnn_core" target="_blank" rel="noopener noreferrer">📂 저장소 이동 ↗</a></td></tr>
+            <tr><th scope="row">탐지 · 트래킹</th><td><b>learn_detection_tracking</b></td><td>단일 분류 한계 → YOLO 다중 탐지·mAP 평가·ByteTrack 추적</td><td><a class="code-link-pill py" href="https://github.com/yojulab/learn_detection_tracking" target="_blank" rel="noopener noreferrer">📂 저장소 이동 ↗</a></td></tr>
+            <tr><th scope="row">경량화 · 서빙</th><td><b>learn_optimization_mlops</b></td><td>느린 추론/배포 한계 → AMP·양자화·ONNX·FastAPI 서빙</td><td><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_optimization_mlops" target="_blank" rel="noopener noreferrer">📂 저장소 이동 ↗</a></td></tr>
           </tbody>
         </table>
       </div>`;

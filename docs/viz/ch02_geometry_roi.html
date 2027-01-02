@@ -81,6 +81,21 @@
 </svg></div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.02 사용 이유, 이전 한계 해결점 및 부족한 점 표">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>설비 계기판·물류 송장 원근 보정</strong> 및 모델 정사각형 입력(<code>224×224</code>) 정렬 시 종횡비 왜곡과 라벨 마스크 손상을 방지합니다.</td>
+              <td>색상만 맞춰도 카메라 기울기(원근 사다리꼴)와 강제 리사이즈 찌그러짐으로 OCR·탐지 성능이 하락 → 보간법 분리, Letterbox, 3점 Affine·4점 Homography로 해결합니다.</td>
+              <td>꼭짓점 순서 오입력·렌즈 곡면 왜곡은 별도 정렬/캘리브레이션이 필요하며, 저조도·반사 노이즈 문제는 <strong>Ch.03</strong>으로 이어집니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
       <h2>핵심 비교표</h2>
       <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.02 기하 변환과 ROI 처리 비교표">
         <table><thead><tr><th scope="col">기법</th><th scope="col">필요 기준점</th><th scope="col">행렬 크기</th><th scope="col">평행성 유지</th><th scope="col">초급자 주의점</th></tr></thead><tbody><tr><th scope="row">Resize (강제)</th><td>없음</td><td>-</td><td>비율 왜곡 가능</td><td>축소는 INTER_AREA 권장</td></tr><tr><th scope="row">Letterbox</th><td>없음</td><td>-</td><td>원본 비율 유지</td><td>여백 패딩 색상을 모델 규칙과 통일</td></tr><tr><th scope="row">Affine</th><td>3쌍 (6자유도)</td><td>2 × 3</td><td>유지됨</td><td>기울어진 카메라 원근은 못 폄</td></tr><tr><th scope="row">Homography</th><td>4쌍 (8자유도)</td><td>3 × 3</td><td>미유지(원근 보정)</td><td>꼭짓점 순서(TL-TR-BR-BL) 일치 필수</td></tr></tbody></table>

@@ -4,6 +4,8 @@
 
 디스크/카메라 I/O 대기를 줄이기 위해 `threading`과 제한된 크기의 `queue.Queue`로 Producer-Consumer 파이프라인을 구성합니다.
 
+> **L2 대비 이 단계가 필요한 이유**: `L2`의 단일 루프 비디오 처리는 읽기(I/O)와 연산(Canny 등)이 직렬 대기해 실시간 스트림에서 프레임 드롭이 발생합니다. 스레드 분리를 통해 병목을 완화합니다. (한계: Python GIL로 인한 CPU 바운드 확장 한계 → 운영 환경에선 멀티프로세싱/GStreamer/TensorRT 파이프라인 검토 필요.)
+
 ## 아키텍처
 
 ```mermaid
@@ -15,9 +17,9 @@ flowchart LR
 
 ## 스크립트 목록
 
-| 파일 | 핵심 패턴 | 주요 산출물 |
+| 파일 | 핵심 패턴 | 사용 이유 · 한계/보완 |
 | :--- | :--- | :--- |
-| [multithread_stream_reader.py](./multithread_stream_reader.py) | Producer-Consumer, Sentinel 종료, 백프레셔 계측 | `output/ch04/l3_multithread_reader/stream_report.json` |
+| [multithread_stream_reader.py](./multithread_stream_reader.py) | Producer-Consumer, Sentinel 종료, 백프레셔 계측 | 실시간 CCTV·컨베이어 지연/드롭 방지 (`maxsize` 제한으로 메모리 폭주 차단, 예외 재연결은 운영 보강 필요) |
 
 ## 실행 방법
 

@@ -88,7 +88,7 @@
         btn.setAttribute('aria-pressed', String(nextState));
       });
 
-      h('div', 'b1', box, '비전 AI 프로젝트 시간의 대부분은 모델 튜닝이 아니라 <b>데이터 정제 · 라벨 검수 · 전처리</b>에 쓰입니다.<br><b>Garbage In, Garbage Out</b> — 좋은 입력을 만드는 6단계 흐름이 이 교재의 핵심입니다.').style.cssText = 'margin-top:46px;color:#AEB8D3;line-height:1.6';
+      h('div', 'b1', box, '실무 검사 라인의 단순 RGB·고정 임계값은 <b>조명·기울기·노이즈·라벨 오류</b>에서 즉시 무너집니다.<br><b>Garbage In, Garbage Out</b> — 본 과정은 이 한계를 6단계로 해결하며, 모델 학습은 후속 과정으로 이어집니다.').style.cssText = 'margin-top:46px;color:#AEB8D3;line-height:1.6';
       A(box, 'up', 0.08, { dur: 0.42 });
 
       abbr(el, [['GIGO', 'Garbage In, Garbage Out'], ['CV', 'Computer Vision'], ['AI', 'Artificial Intelligence']]);
@@ -196,7 +196,7 @@
         </div>`;
       A(right, 'up', 0.18, { dur: 0.42 });
 
-      const kc = h('div', 'key-callout', el, `<span class="kc-badge">다음 단계</span><span>우측 상단 <b>Home</b> 또는 <code>lecture.html</code>로 이동해 Part 1부터 32장 본편 강의를 시작하세요.</span>`);
+      const kc = h('div', 'key-callout', el, `<span class="kc-badge">한계 &amp; 연결</span><span>합성 샘플은 재현성 문제를 해결하지만 실제 공장의 난반사·오염은 남아 있어, 현업 적용 시 현장 촬영본 재검증이 필수입니다.</span>`);
       A(kc, 'up', 0.28, { dur: 0.4 });
 
       abbr(el, [['ROI', 'Region of Interest (관심 영역)'], ['VOC', 'Visual Object Classes'], ['COCO', 'Common Objects in Context']]);

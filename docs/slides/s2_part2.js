@@ -28,12 +28,12 @@
         ],
         tableTitle: 'Part 2 포함 챕터',
         rows: [
-          ['Ch.03', '히스토그램·필터·이진화', 'Global HE vs CLAHE, 3종 필터, Otsu/Adaptive', 'chapters/ch03_histogram_filter'],
-          ['Ch.04', '엣지·모폴로지·비디오', 'Canny, 열기/닫기, Contour ROI, 멀티스레드 리더', 'chapters/ch04_edge_contour_video'],
+          ['Ch.03', '히스토그램·필터·이진화', 'HE 과포화·엣지 뭉개짐 한계 → CLAHE·Bilateral·Adaptive (저조도 라인)', 'chapters/ch03_histogram_filter'],
+          ['Ch.04', '엣지·모폴로지·비디오', '단일 루프 병목·좌표화 부재 → Contour·멀티스레드 큐 (PCB/CCTV)', 'chapters/ch04_edge_contour_video'],
         ],
         highlights: [
-          ['대비 향상 정석', '전체 평활화(HE)가 빛 번짐을 키울 때 타일 기반 CLAHE(LAB L채널) 사용'],
-          ['실시간 영상 안정성', '읽기 스레드와 처리 스레드를 Queue로 분리해 프레임 드롭 방지'],
+          ['이전 한계 → 해결', '반사광 과포화·단일 스레드 지연을 LAB CLAHE와 Queue 분리로 극복'],
+          ['남은 한계 · 다음 연결', '규칙 기반 오탐·라벨 규격 부재 해결을 위해 Part 3(Ch.05~06)로 이어짐'],
         ],
         callout: '조명이 들쭉날쭉하고 노이즈가 많은 현장에서 "결함 모양"만 깔끔하게 떠낼 수 있을까?',
         abbr: [['HE', 'Histogram Equalization'], ['CLAHE', 'Contrast Limited Adaptive Histogram Equalization']],
@@ -102,7 +102,7 @@
 
       const call = document.createElement('div');
       call.className = 'key-callout';
-      call.innerHTML = `<span class="kc-badge">핵심 팁</span><span><code>uint8</code> 덧셈에서 밝기를 무작정 <code>+ 80</code> 하면 255가 넘어 검정으로 뒤집힙니다. OpenCV의 포화 연산(<code>cv2.add</code>)을 사용하세요.</span>`;
+      call.innerHTML = `<span class="kc-badge">한계 &amp; 해결</span><span>단순 <code>+80</code> 오버플로와 전역 HE 과포화는 <b>포화 연산·LAB CLAHE</b>로 해결하나, <code>clipLimit</code> 과다 시 질감 노이즈 주의!</span>`;
       el.appendChild(call);
       A(call, 'up', 0.24, { dur: 0.4 });
 
@@ -133,7 +133,7 @@
             </tbody>
           </table>
         </div>
-        <div class="mini-card" style="margin-top:20px"><strong>언제 무엇을 쓰나요?</strong><span>일반 사진 = Gaussian · 흑백 점 잡음 = Median · 스크래치/외곽선 보존 = <b>Bilateral</b></span></div>`;
+        <div class="mini-card" style="margin-top:20px"><strong>이전 한계 → 해결 &amp; 주의</strong><span>일반 블러의 엣지 손실 → 점 잡음 <b>Median</b>·외곽 보존 <b>Bilateral</b>(단 연산 느림).</span></div>`;
       A(c1, 'up', 0.1, { dur: 0.42 });
 
       const c2 = card(el, { x: 960, y: 205, w: 860, h: 650, pad: 24 });
@@ -148,7 +148,7 @@
             </tbody>
           </table>
         </div>
-        <div class="mini-card" style="margin-top:20px"><strong>실전 조합 공식</strong><span>불균일 조명 = <b>CLAHE + Bilateral</b> 정제 후 <b>Adaptive Threshold</b> 적용!</span></div>`;
+        <div class="mini-card" style="margin-top:20px"><strong>부족한 점 &amp; 보완책</strong><span>고정 임계값 실패 → <b>Adaptive</b>로 해결. <code>blockSize</code>(홀수)·<code>C</code> 현장 튜닝 필수.</span></div>`;
       A(c2, 'up', 0.18, { dur: 0.42 });
 
       abbr(el, [['Otsu', "Otsu's Binarization (클래스 간 분산 최대화 자동 임계값)"]]);
@@ -169,12 +169,12 @@
         href: 'viz/ch03_histogram_filter.html',
         iframeTitle: 'Ch.03 히스토그램 필터링 이진화 시각화',
         bullets: [
-          '• <b>1단계 (대비 복원):</b> LAB 색공간에서 L(명도) 채널에만 CLAHE를 적용해 원래 부품 색을 지킵니다.',
-          '• <b>2단계 (엣지 보존 필터):</b> Bilateral 필터로 평탄한 면의 거친 노이즈만 매끈하게 정리합니다.',
-          '• <b>3단계 (이진화 벤치마크):</b> Global · Otsu · Adaptive 결과를 나란히 저장해 육안과 수치로 고릅니다.',
+          '• <b>사용 이유·예시:</b> 저조도 생산 라인 품질 보정에서 반사광 과포화 없이 어두운 부품 대비를 복원합니다.',
+          '• <b>이전 한계 → 해결:</b> 전역 HE 빛 번짐·블러 엣지 손실을 <b>LAB L-채널 CLAHE + Bilateral</b>로 해결합니다.',
+          '• <b>정량 검증:</b> Global · Otsu · Adaptive 결과를 동일 입력으로 비교해 분리율·속도를 선택합니다.',
         ],
-        noteTitle: '초급자 체크포인트',
-        note: 'Adaptive Threshold의 blockSize는 반드시 <b>3 이상의 홀수</b>여야 합니다. 짝수를 넣으면 OpenCV 오류가 발생합니다.',
+        noteTitle: '한계 & 보완 방향',
+        note: 'Bilateral 연산 비용과 blockSize(3 이상 홀수) 튜닝이 필요하며, 결함 좌표화·비디오 처리는 Ch.04로 이어집니다.',
         links: [['doc', 'Ch.03 교안', 'docs/ch03_histogram_filter.md']],
         abbr: [['LAB', 'CIE-LAB Color Space']],
       });
@@ -204,12 +204,12 @@
         readmePath: 'chapters/ch03_histogram_filter/README.md',
         vizHref: 'viz/ch03_histogram_filter.html',
         files: [
-          { level: 'L1 입문', title: '01_brightness_histogram', desc: '오버플로 방지 밝기/대비 선형 조정과 히스토그램 분포 비교', output: 'comparison_brightness.png', links: [['ipynb', '.ipynb', 'chapters/ch03_histogram_filter/L1_intro/01_brightness_histogram.ipynb'], ['py', '.py', 'chapters/ch03_histogram_filter/L1_intro/01_brightness_histogram.py']] },
-          { level: 'L1 입문', title: '02_he_clahe', desc: 'Global HE vs Grayscale/LAB CLAHE 과포화 억제 효과 비교', output: 'comparison_he_clahe_lab.png', links: [['ipynb', '.ipynb', 'chapters/ch03_histogram_filter/L1_intro/02_he_clahe.ipynb'], ['py', '.py', 'chapters/ch03_histogram_filter/L1_intro/02_he_clahe.py']] },
-          { level: 'L1 입문', title: '03_noise_filters', desc: '가우시안·소금후추 노이즈 주입 후 Gaussian/Median/Bilateral 비교', output: 'comparison_noise_filters.png', links: [['ipynb', '.ipynb', 'chapters/ch03_histogram_filter/L1_intro/03_noise_filters.ipynb'], ['py', '.py', 'chapters/ch03_histogram_filter/L1_intro/03_noise_filters.py']] },
-          { level: 'L1 입문', title: '04_thresholding_otsu', desc: 'Global, Otsu, Adaptive Threshold 이진화 결과 비교', output: 'comparison_thresholding.png', links: [['ipynb', '.ipynb', 'chapters/ch03_histogram_filter/L1_intro/04_thresholding_otsu.ipynb'], ['py', '.py', 'chapters/ch03_histogram_filter/L1_intro/04_thresholding_otsu.py']] },
-          { level: 'L2 실무', title: 'lowlight_denoiser', desc: '불균일 조명 부품 이미지 CLAHE+Bilateral 자동 보정 파이프라인', output: 'denoised_comparison.png', links: [['l2', '.py', 'chapters/ch03_histogram_filter/L2_practice/lowlight_denoiser.py']] },
-          { level: 'L2 실무', title: 'threshold_benchmark', desc: '조명 편차 샘플 대상 이진화 기법별 전경 분리 그리드 생성', output: 'threshold_benchmark.png', links: [['l2', '.py', 'chapters/ch03_histogram_filter/L2_practice/threshold_benchmark.py']] },
+          { level: 'L1 입문', title: '01_brightness_histogram', desc: '오버플로 한계 해결: 포화 연산·히스토그램 분포 (노이즈 증폭 주의)', output: 'comparison_brightness.png', links: [['ipynb', '.ipynb', 'chapters/ch03_histogram_filter/L1_intro/01_brightness_histogram.ipynb'], ['py', '.py', 'chapters/ch03_histogram_filter/L1_intro/01_brightness_histogram.py']] },
+          { level: 'L1 입문', title: '02_he_clahe', desc: '전역 HE 과포화 극복: LAB CLAHE 비교 (clipLimit 과다 시 거침 주의)', output: 'comparison_he_clahe_lab.png', links: [['ipynb', '.ipynb', 'chapters/ch03_histogram_filter/L1_intro/02_he_clahe.ipynb'], ['py', '.py', 'chapters/ch03_histogram_filter/L1_intro/02_he_clahe.py']] },
+          { level: 'L1 입문', title: '03_noise_filters', desc: '유형별 잡음 제거: Median/Bilateral PSNR (Bilateral 속도 병목 주의)', output: 'comparison_noise_filters.png', links: [['ipynb', '.ipynb', 'chapters/ch03_histogram_filter/L1_intro/03_noise_filters.ipynb'], ['py', '.py', 'chapters/ch03_histogram_filter/L1_intro/03_noise_filters.py']] },
+          { level: 'L1 입문', title: '04_thresholding_otsu', desc: '고정 임계값 실패 극복: Otsu/Adaptive 비교 (blockSize 홀수 필수)', output: 'comparison_thresholding.png', links: [['ipynb', '.ipynb', 'chapters/ch03_histogram_filter/L1_intro/04_thresholding_otsu.ipynb'], ['py', '.py', 'chapters/ch03_histogram_filter/L1_intro/04_thresholding_otsu.py']] },
+          { level: 'L2 실무', title: 'lowlight_denoiser', desc: '저조도 라인 보정: Gamma+Bilateral+CLAHE (고해상도 속도 점검)', output: 'denoised_comparison.png', links: [['l2', '.py', 'chapters/ch03_histogram_filter/L2_practice/lowlight_denoiser.py']] },
+          { level: 'L2 실무', title: 'threshold_benchmark', desc: '현장 선정 기준: 5종 이진화 속도·분리 벤치마크 (실측 재검증 필요)', output: 'threshold_benchmark.png', links: [['l2', '.py', 'chapters/ch03_histogram_filter/L2_practice/threshold_benchmark.py']] },
         ],
         abbr: [['CLAHE', 'Contrast Limited Adaptive Histogram Equalization']],
       });
@@ -307,7 +307,7 @@
             </tbody>
           </table>
         </div>
-        <div class="mini-card" style="margin-top:18px"><strong>필수 정리 습관</strong><span><code>VideoCapture</code>는 작업이 끝나면 반드시 <code>cap.release()</code>로 파일/카메라 핸들을 닫아주세요.</span></div>`;
+        <div class="mini-card" style="margin-top:18px"><strong>한계 &amp; 보완책</strong><span>GIL 제약·메모리 폭주 방지 위해 <code>maxsize</code> 제한·<code>cap.release()</code> 필수.</span></div>`;
       A(c2, 'up', 0.18, { dur: 0.42 });
 
       abbr(el, [['I/O', 'Input / Output'], ['ROI', 'Region of Interest']]);
@@ -328,12 +328,12 @@
         href: 'viz/ch04_edge_contour_video.html',
         iframeTitle: 'Ch.04 엣지 모폴로지 컨투어 비디오 시각화',
         bullets: [
-          '• <b>Sobel vs Canny:</b> Sobel은 방향별 밝기 변화량을 보여주고, Canny는 이중 임계값으로 얇은 외곽선만 깔끔하게 남깁니다.',
-          '• <b>결함 ROI JSON:</b> 검출된 컨투어 중 너무 작은 잡음은 면적 필터로 버리고 유효 결함 좌표만 JSON으로 기록합니다.',
-          '• <b>모션 샘플링:</b> 정적인 CCTV 영상에서 움직임 없는 중복 프레임을 건너뛰어 라벨링 비용을 줄입니다.',
+          '• <b>사용 이유·예시:</b> PCB/금속 결함 후보 ROI 자동 크롭과 컨베이어 CCTV 프레임 드롭 방지에 쓰입니다.',
+          '• <b>이전 한계 → 해결:</b> 픽셀 마스크 한계와 단일 루프 병목을 <b>Contour 면적 필터·Queue 분리</b>로 해결합니다.',
+          '• <b>라벨링 비용 절감:</b> 정적 중복 프레임을 <code>absdiff</code> 모션 샘플링으로 건너뛰어 검수 효율을 높입니다.',
         ],
-        noteTitle: '초급자 체크포인트',
-        note: '<code>queue.Queue(maxsize=...)</code>처럼 버퍼 크기를 제한해야 메모리 폭주를 막을 수 있습니다.',
+        noteTitle: '한계 & 보완 방향',
+        note: '복잡한 텍스처가 결함으로 오탐될 수 있어 딥러닝 판별기 결합이 필요하며, 라벨 규격 통합은 Ch.05로 이어집니다.',
         links: [['doc', 'Ch.04 교안', 'docs/ch04_edge_contour_video.md']],
         abbr: [['JSON', 'JavaScript Object Notation']],
       });
@@ -363,13 +363,13 @@
         readmePath: 'chapters/ch04_edge_contour_video/README.md',
         vizHref: 'viz/ch04_edge_contour_video.html',
         files: [
-          { level: 'L1 입문', title: '01_sobel_canny_edge', desc: 'Sobel 그래디언트 및 Canny 이중 임계값 비교', output: 'comparison_edges.png', links: [['ipynb', '.ipynb', 'chapters/ch04_edge_contour_video/L1_intro/01_sobel_canny_edge.ipynb'], ['py', '.py', 'chapters/ch04_edge_contour_video/L1_intro/01_sobel_canny_edge.py']] },
-          { level: 'L1 입문', title: '02_morphology_ops', desc: '침식·팽창·열기·닫기 노이즈 제거 효과 비교', output: 'comparison_morphology.png', links: [['ipynb', '.ipynb', 'chapters/ch04_edge_contour_video/L1_intro/02_morphology_ops.ipynb'], ['py', '.py', 'chapters/ch04_edge_contour_video/L1_intro/02_morphology_ops.py']] },
-          { level: 'L1 입문', title: '03_contour_bbox', desc: '윤곽선 검출, 면적 필터링, BoundingRect 추출', output: 'contour_bboxes.png', links: [['ipynb', '.ipynb', 'chapters/ch04_edge_contour_video/L1_intro/03_contour_bbox.ipynb'], ['py', '.py', 'chapters/ch04_edge_contour_video/L1_intro/03_contour_bbox.py']] },
-          { level: 'L1 입문', title: '04_video_frame_reader', desc: 'VideoCapture 기반 FPS·해상도 확인 및 프레임 추출', output: 'video_frames_grid.png', links: [['ipynb', '.ipynb', 'chapters/ch04_edge_contour_video/L1_intro/04_video_frame_reader.ipynb'], ['py', '.py', 'chapters/ch04_edge_contour_video/L1_intro/04_video_frame_reader.py']] },
-          { level: 'L2 실무', title: 'defect_roi_extractor', desc: 'Blackhat+Otsu+Contour 기반 결함 후보 크롭 및 JSON 저장', output: 'defect_rois.json', links: [['l2', '.py', 'chapters/ch04_edge_contour_video/L2_practice/defect_roi_extractor.py']] },
-          { level: 'L2 실무', title: 'video_motion_frame_sampler', desc: '프레임 차이로 움직임이 있는 키프레임만 선별 추출', output: 'motion_keyframes.json', links: [['l2', '.py', 'chapters/ch04_edge_contour_video/L2_practice/video_motion_frame_sampler.py']] },
-          { level: 'L3 심화', title: 'multithread_stream_reader', desc: 'threading + queue Producer-Consumer 프레임 드롭 방지 리더', output: 'stream_stats.json', links: [['l3', '.py', 'chapters/ch04_edge_contour_video/L3_advanced/multithread_stream_reader.py']] },
+          { level: 'L1 입문', title: '01_sobel_canny_edge', desc: 'PCB·금속 경계 추출: Sobel/Canny 비교 (저대비 임계값 민감 주의)', output: 'comparison_edges.png', links: [['ipynb', '.ipynb', 'chapters/ch04_edge_contour_video/L1_intro/01_sobel_canny_edge.ipynb'], ['py', '.py', 'chapters/ch04_edge_contour_video/L1_intro/01_sobel_canny_edge.py']] },
+          { level: 'L1 입문', title: '02_morphology_ops', desc: '이진 마스크 잡음 정리: 열기/닫기 (과도 반복 시 미세 결함 소실)', output: 'comparison_morphology.png', links: [['ipynb', '.ipynb', 'chapters/ch04_edge_contour_video/L1_intro/02_morphology_ops.ipynb'], ['py', '.py', 'chapters/ch04_edge_contour_video/L1_intro/02_morphology_ops.py']] },
+          { level: 'L1 입문', title: '03_contour_bbox', desc: '마스크 좌표화 한계 해결: 면적 필터·BoundingRect (오탐 필터 필요)', output: 'contour_bboxes.png', links: [['ipynb', '.ipynb', 'chapters/ch04_edge_contour_video/L1_intro/03_contour_bbox.ipynb'], ['py', '.py', 'chapters/ch04_edge_contour_video/L1_intro/03_contour_bbox.py']] },
+          { level: 'L1 입문', title: '04_video_frame_reader', desc: '비디오 기본 메타·추출: VideoCapture (I/O 병목 → L3 큐 보완)', output: 'video_frames_grid.png', links: [['ipynb', '.ipynb', 'chapters/ch04_edge_contour_video/L1_intro/04_video_frame_reader.ipynb'], ['py', '.py', 'chapters/ch04_edge_contour_video/L1_intro/04_video_frame_reader.py']] },
+          { level: 'L2 실무', title: 'defect_roi_extractor', desc: '결함 후보 자동 수집: Blackhat+Contour 크롭 (텍스처 오탐 주의)', output: 'defect_rois.json', links: [['l2', '.py', 'chapters/ch04_edge_contour_video/L2_practice/defect_roi_extractor.py']] },
+          { level: 'L2 실무', title: 'video_motion_frame_sampler', desc: '중복 프레임 절감: 모션 키프레임 선별 (조명 깜빡임 임계값 주의)', output: 'motion_keyframes.json', links: [['l2', '.py', 'chapters/ch04_edge_contour_video/L2_practice/video_motion_frame_sampler.py']] },
+          { level: 'L3 심화', title: 'multithread_stream_reader', desc: '프레임 드롭 방지: Producer-Consumer 큐 (GIL·재연결 보강 필요)', output: 'stream_stats.json', links: [['l3', '.py', 'chapters/ch04_edge_contour_video/L3_advanced/multithread_stream_reader.py']] },
         ],
         abbr: [['FPS', 'Frames Per Second'], ['ROI', 'Region of Interest']],
       });

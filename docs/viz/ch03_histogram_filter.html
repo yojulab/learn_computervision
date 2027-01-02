@@ -86,6 +86,21 @@
 </svg></div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.03 사용 이유, 이전 한계 해결점 및 부족한 점 표">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>저조도 생산 라인 품질 보정·금속 반사광 환경 전경 분리</strong>에서 어두운 부품의 미세 결함을 색 왜곡 없이 선명하게 복원합니다.</td>
+              <td>단순 밝기 덧셈(<code>uint8</code> 오버플로)·전역 HE 과포화·일반 블러 엣지 손실·고정 임계값 실패 → 포화 연산, LAB L-채널 CLAHE, Median/Bilateral, Otsu/Adaptive로 해결합니다.</td>
+              <td>Bilateral 연산 비용과 <code>blockSize</code>(홀수)·<code>C</code> 튜닝 부담이 있으며, 끊어진 외곽 연결·결함 좌표화·비디오 처리는 <strong>Ch.04</strong>로 이어집니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
       <h2>핵심 비교표</h2>
       <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.03 히스토그램·필터링·이진화 비교표">
         <table><thead><tr><th scope="col">기법</th><th scope="col">유형</th><th scope="col">장점</th><th scope="col">단점 / 주의점</th><th scope="col">추천 현장</th></tr></thead><tbody><tr><th scope="row">Global HE</th><td>대비 향상</td><td>구현이 매우 단순</td><td>반사 영역 과포화·노이즈 증폭</td><td>고른 조명 흑백 영상</td></tr><tr><th scope="row">CLAHE</th><td>국소 대비</td><td>타일 단위 과포화 억제</td><td>clipLimit 과도 시 거친 질감</td><td>저조도·불균일 공정 이미지</td></tr><tr><th scope="row">Median</th><td>필터링</td><td>소금후추 노이즈에 최강</td><td>커널 크면 미세 선 소실</td><td>센서 불량 픽셀·먼지</td></tr><tr><th scope="row">Bilateral</th><td>필터링</td><td>경계선 보존 + 평탄부 완화</td><td>Gaussian 대비 연산 느림</td><td>부품 외곽·스크래치 검사</td></tr><tr><th scope="row">Otsu</th><td>이진화</td><td>임계값 자동 산출</td><td>배경 조명 편차에 취약</td><td>조명이 균일한 배경 분리</td></tr><tr><th scope="row">Adaptive</th><td>이진화</td><td>그림자·반사에도 강함</td><td>blockSize/C 튜닝 필요</td><td>계기판 문자·불균일 조명</td></tr></tbody></table>

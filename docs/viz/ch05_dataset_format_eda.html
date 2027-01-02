@@ -78,6 +78,21 @@
 </svg></div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.05 사용 이유, 이전 한계 해결점 및 부족한 점 표">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>객체 탐지(YOLO 등) 학습 투입 전</strong> VOC/COCO/YOLO 좌표를 무손실 통합하고, 불량 라벨로 인한 GPU 낭비와 오학습을 사전 차단합니다.</td>
+              <td>포맷 혼재(1-based vs 0-based, 절대 vs 정규화), 누락·초소형·경계 이탈 박스로 학습 실패 → 공통 파싱, 경계 Clip 변환(<code>data.yaml</code>), 4대 결함 자동 EDA로 해결합니다.</td>
+              <td>오분류·실제 배경 여부는 사람 검수가 필요하며, 데이터 수량 부족·조명 편차 대응 및 텐서화는 <strong>Ch.06</strong>으로 이어집니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
       <h2>핵심 비교표</h2>
       <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.05 비전 데이터셋 포맷과 EDA 비교표">
         <table><thead><tr><th scope="col">포맷</th><th scope="col">좌표 표현</th><th scope="col">기준 단위</th><th scope="col">클래스 ID</th><th scope="col">파일 구조</th></tr></thead><tbody><tr><th scope="row">Pascal VOC</th><td>(xmin, ymin, xmax, ymax)</td><td>절대 픽셀</td><td>문자열 태그</td><td>이미지 1장당 XML 1개</td></tr><tr><th scope="row">COCO</th><td>(x_top_left, y_top_left, w, h)</td><td>절대 픽셀</td><td>category_id (1부터 흔함)</td><td>전체 데이터셋 JSON 1개</td></tr><tr><th scope="row">YOLO</th><td>(cx, cy, w, h)</td><td>이미지 크기 비율 (0~1)</td><td>0-indexed 정수</td><td>이미지 1장당 TXT 1개 + data.yaml</td></tr></tbody></table>

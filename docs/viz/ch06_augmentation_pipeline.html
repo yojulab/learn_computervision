@@ -74,6 +74,21 @@
 </svg></div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.06 사용 이유, 이전 한계 해결점 및 부족한 점 표">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>소량 제조 결함 데이터셋 확장</strong>, <strong>AlbumentationsX BBox 동기화 증강</strong>, ImageNet 정규화 텐서 변환 및 재현성 증명을 위해 사용합니다.</td>
+              <td>이미지만 수동 회전·반전하면 정답 박스가 허공에 남고, 시드 미고정 시 팀별 결과 불일치 → <code>min_visibility</code> 동기화, NCHW 표준화, SHA-256 시드 감사로 해결합니다.</td>
+              <td>도메인 의미가 깨지는 변환(계기판 좌우 반전 등)은 배제해야 하며, 모델 학습·추론 서빙은 후속 저장소(<code>learn_dl_cnn_core</code> 등)로 이어집니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
       <h2>핵심 비교표</h2>
       <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.06 데이터 증강 파이프라인 비교표">
         <table><thead><tr><th scope="col">구분</th><th scope="col">대표 변환</th><th scope="col">BBox 좌표 변화</th><th scope="col">초급자 핵심 체크</th></tr></thead><tbody><tr><th scope="row">광학 증강</th><td>RandomBrightnessContrast, GaussianBlur</td><td>변화 없음</td><td>조명/초점 변화 시뮬레이션</td></tr><tr><th scope="row">기하 증강</th><td>HorizontalFlip, Affine, Rotate</td><td>반드시 재계산됨</td><td>OpenCV만 따로 돌리면 박스 이탈 사고</td></tr><tr><th scope="row">Min-Max 정규화</th><td>pixel / 255.0</td><td>변화 없음</td><td>값 범위 [0.0, 1.0] (scratch 학습용)</td></tr><tr><th scope="row">ImageNet 표준화</th><td>(x - mean) / std</td><td>변화 없음</td><td>ResNet/ViT 전이학습 시 필수</td></tr><tr><th scope="row">결정론적 감사</th><td>seed 고정 + SHA-256 비교</td><td>동일 결과 보장</td><td>실험 재현성 &amp; 버그 추적</td></tr></tbody></table>

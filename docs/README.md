@@ -2,6 +2,9 @@
 
 각 챕터의 이론 요약 Markdown 교안과 **GitHub Pages 배포용 웹 PPT**(초급자 맞춤 · 3 Parts · 다이어그램/표/GitHub 코드 링크 중심)를 함께 제공합니다.
 
+- **이 허브를 분리한 이유**: 코드 주석만으로는 "왜 이 기법을 쓰는지", "이전 방식의 한계가 무엇이었는지" 한눈에 파악하기 어렵습니다. 이론 교안(`ch*.md`), 순수 SVG 시각화(`viz/`), 발표용 슬라이드(`slides/`)를 분리해 학습·강의·복습에 재사용합니다.
+- **실무 적용 시 한계**: 문서 내 수치·예시는 합성 샘플 기준이므로, 실제 생산 라인(고해상도 산업용 카메라, 유리/금속 난반사, 다품종 변량) 적용 시 반드시 현장 데이터로 임계값과 증강 범위를 재검증해야 합니다.
+
 - **웹 PPT 홈**: [index.html](index.html) (`https://yojulab.github.io/learn_cv_preprocessing/`)
 - **프롤로그 (4장)**: [prologue.html](prologue.html) | **메인 본편 (32장)**: [lecture.html](lecture.html) | **발표자 창**: [presenter.html](presenter.html)
 

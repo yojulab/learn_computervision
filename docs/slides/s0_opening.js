@@ -86,12 +86,12 @@
       tblCard.innerHTML = `<div class="table-wrapper" tabindex="0" role="region" aria-label="파트별 입출력 데이터 변화 표">
         <table class="tbl">
           <thead>
-            <tr><th scope="col" style="width:170px">파트</th><th scope="col" style="width:220px">챕터</th><th scope="col">입력 상태</th><th scope="col">핵심 처리</th><th scope="col">출력 결과</th></tr>
+            <tr><th scope="col" style="width:150px">파트</th><th scope="col" style="width:200px">챕터</th><th scope="col">이전 한계 / 사용 이유</th><th scope="col">핵심 해결 기술</th><th scope="col">업무 예시 &amp; 남은 과제</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Part 1</th><td>Ch.01 · Ch.02</td><td>기울어지고 BGR로 읽힌 원본</td><td>색공간 분리 · 보간법 리사이즈 · 원근 보정</td><td>정면·규격화된 RGB/HSV 이미지</td></tr>
-            <tr><th scope="row">Part 2</th><td>Ch.03 · Ch.04</td><td>저조도 · 반사 · 노이즈 · 연속 영상</td><td>CLAHE · 노이즈 필터 · 이진화 · 컨투어 · 스레드 큐</td><td>선명한 결함 후보 ROI &amp; 프레임</td></tr>
-            <tr><th scope="row">Part 3</th><td>Ch.05 · Ch.06</td><td>서로 다른 라벨(VOC/COCO/YOLO)</td><td>포맷 통일 · 4대 결함 EDA · BBox 동기화 증강</td><td>검증된 라벨 &amp; NCHW 정규화 텐서</td></tr>
+            <tr><th scope="row">Part 1</th><td>Ch.01 · Ch.02</td><td>RGB 조명 혼재 · 기울기/비율 왜곡</td><td>HSV/LAB 분리 · Letterbox · Homography</td><td>컬러 선별·계기판 보정 (노이즈 미해결)</td></tr>
+            <tr><th scope="row">Part 2</th><td>Ch.03 · Ch.04</td><td>저조도 과포화 · 단일 루프 병목</td><td>LAB CLAHE · Bilateral · Canny · 큐</td><td>PCB 결함 ROI·CCTV (라벨 규격 부재)</td></tr>
+            <tr><th scope="row">Part 3</th><td>Ch.05 · Ch.06</td><td>라벨 오류 · 박스 이탈 · 비재현성</td><td>포맷 EDA · AlbumentationsX · 시드 감사</td><td>학습 텐서 완성 (모델링은 후속 과정)</td></tr>
           </tbody>
         </table>
       </div>`;
@@ -117,20 +117,20 @@
         <table class="tbl tbl-sm">
           <thead>
             <tr>
-              <th scope="col" style="width:120px">Part</th>
+              <th scope="col" style="width:110px">Part</th>
               <th scope="col" style="width:240px">챕터</th>
-              <th scope="col">초급자 핵심 개념</th>
-              <th scope="col" style="width:260px">제조·비전 적용 사례</th>
-              <th scope="col" style="width:300px">바로가기</th>
+              <th scope="col">사용 이유 · 핵심 해결 기술</th>
+              <th scope="col" style="width:320px">업무 예시 &amp; 남은 한계</th>
+              <th scope="col" style="width:280px">바로가기</th>
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Part 1</th><td><b>Ch.01</b> 영상 구조와 색공간</td><td>HWC/CHW, BGR↔RGB, Gray, HSV, LAB</td><td>반사 공정 컬러 부품 분리</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch01_image_color.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch01_image_color', true)}</div></td></tr>
-            <tr><th scope="row">Part 1</th><td><b>Ch.02</b> 기하 변환과 ROI</td><td>Resize 보간법, Letterbox, Affine, Homography</td><td>기울어진 계기판 정면 보정</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch02_geometry_roi.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch02_geometry_roi', true)}</div></td></tr>
-            <tr><th scope="row">Part 2</th><td><b>Ch.03</b> 히스토그램·필터·이진화</td><td>HE vs CLAHE, Gaussian/Median/Bilateral, Otsu</td><td>저조도 부품 노이즈 제거</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch03_histogram_filter.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch03_histogram_filter', true)}</div></td></tr>
-            <tr><th scope="row">Part 2</th><td><b>Ch.04</b> 엣지·모폴로지·비디오</td><td>Sobel/Canny, 열기/닫기, Contour, 멀티스레드 큐</td><td>스크래치 ROI · CCTV 리더</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch04_edge_contour_video.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch04_edge_contour_video', true)}</div></td></tr>
-            <tr><th scope="row">Part 3</th><td><b>Ch.05</b> 데이터셋 포맷과 EDA</td><td>VOC XML, COCO JSON, YOLO TXT, 결함 진단</td><td>학습 전 불량 라벨 차단</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch05_dataset_format_eda.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch05_dataset_format_eda', true)}</div></td></tr>
-            <tr><th scope="row">Part 3</th><td><b>Ch.06</b> 데이터 증강 파이프라인</td><td>정규화, NCHW 텐서, AlbumentationsX, 시드 감사</td><td>BBox 밀림 없는 증강</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch06_augmentation_pipeline.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch06_augmentation_pipeline', true)}</div></td></tr>
+            <tr><th scope="row">Part 1</th><td><b>Ch.01</b> 영상 구조와 색공간</td><td>RGB 혼재 해결: BGR↔RGB, HSV/LAB 마스킹</td><td>컬러 부품 선별 · 원근 왜곡 남음</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch01_image_color.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch01_image_color', true)}</div></td></tr>
+            <tr><th scope="row">Part 1</th><td><b>Ch.02</b> 기하 변환과 ROI</td><td>왜곡 해결: 보간법, Letterbox, Homography</td><td>계기판·송장 보정 · 저조도 남음</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch02_geometry_roi.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch02_geometry_roi', true)}</div></td></tr>
+            <tr><th scope="row">Part 2</th><td><b>Ch.03</b> 히스토그램·필터·이진화</td><td>HE 과포화 해결: CLAHE, Bilateral, Adaptive</td><td>저조도 라인 보정 · 좌표화 남음</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch03_histogram_filter.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch03_histogram_filter', true)}</div></td></tr>
+            <tr><th scope="row">Part 2</th><td><b>Ch.04</b> 엣지·모폴로지·비디오</td><td>병목 해결: Canny, Contour, 멀티스레드 큐</td><td>PCB 결함 ROI·CCTV · 라벨 부재</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch04_edge_contour_video.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch04_edge_contour_video', true)}</div></td></tr>
+            <tr><th scope="row">Part 3</th><td><b>Ch.05</b> 데이터셋 포맷과 EDA</td><td>불량 차단: VOC/COCO/YOLO 변환·EDA</td><td>학습 전 검수 · 데이터 부족 남음</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch05_dataset_format_eda.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch05_dataset_format_eda', true)}</div></td></tr>
+            <tr><th scope="row">Part 3</th><td><b>Ch.06</b> 데이터 증강 파이프라인</td><td>박스 이탈 해결: AlbumentationsX·시드 감사</td><td>결함 확장 · 학습은 후속 저장소</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch06_augmentation_pipeline.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch06_augmentation_pipeline', true)}</div></td></tr>
           </tbody>
         </table>
       </div>

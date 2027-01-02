@@ -28,12 +28,12 @@
         ],
         tableTitle: 'Part 1 포함 챕터',
         rows: [
-          ['Ch.01', '영상 구조와 색공간', 'OpenCV BGR 순서, HSV 색상 분리, LAB 명도 분리', 'chapters/ch01_image_color'],
-          ['Ch.02', '기하 변환과 ROI', '보간법, 비율 유지 Letterbox, 원근 정면 보정', 'chapters/ch02_geometry_roi'],
+          ['Ch.01', '영상 구조와 색공간', 'BGR 혼동·조명 편차 한계 → HSV/LAB 마스킹 (컬러 선별)', 'chapters/ch01_image_color'],
+          ['Ch.02', '기하 변환과 ROI', '찌그러짐·원근 왜곡 한계 → Letterbox·Homography (계기판 보정)', 'chapters/ch02_geometry_roi'],
         ],
         highlights: [
-          ['초급자 단골 실수', 'OpenCV(BGR) 이미지를 Matplotlib(RGB)에 그대로 넣어 파랗게 보이는 문제'],
-          ['현업 핵심 기술', '기울어진 계기판·문서를 4점 Homography로 펴서 인식률 향상'],
+          ['이전 한계 → 해결', 'RGB 조명 혼재·기울기 왜곡을 HSV/LAB과 4점 Homography로 해결'],
+          ['남은 한계 · 다음 연결', '저조도·노이즈·반사광 문제는 남아 있어 Part 2(Ch.03~04)로 이어짐'],
         ],
         callout: '컴퓨터는 사진을 어떻게 "숫자"로 볼까? 그리고 기울어진 사진을 어떻게 "정면"으로 펼까?',
         abbr: [['HWC', 'Height-Width-Channel'], ['HSV', 'Hue-Saturation-Value'], ['ROI', 'Region of Interest']],
@@ -99,12 +99,12 @@
       A(svgCard, 'up', 0.1, { dur: 0.42 });
 
       const rightCard = card(el, { x: 1070, y: 205, w: 750, h: 615, pad: 26 });
-      rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">핵심 개념 4가지 요약</div>
+      rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">사용 이유 · 업무 예시 · 한계와 보완</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. 픽셀 (Pixel) &amp; 해상도 (Resolution)</strong><span>가로 W × 세로 H 개의 점이 모여 사진 한 장을 이룹니다. 640×480 컬러는 숫자 921,600개!</span></div>
-          <div class="mini-card"><strong>2. 자료형 uint8 (0 ~ 255)</strong><span>0은 완전 검정, 255는 완전 흰색. 덧셈 시 255를 넘기면 오버플로(0으로 꺾임)가 날 수 있습니다.</span></div>
-          <div class="mini-card"><strong>3. HWC vs CHW</strong><span>OpenCV/NumPy는 <b>(높이, 너비, 채널)</b>, PyTorch는 <b>(채널, 높이, 너비)</b> 순서입니다.</span></div>
-          <div class="mini-card"><strong>4. PNG(무손실) vs JPEG(손실)</strong><span>학습 원본 저장은 PNG가 안전합니다. JPEG는 압축률이 높지만 미세 결함이 뭉개질 수 있습니다(PSNR로 확인).</span></div>
+          <div class="mini-card"><strong>1. 사용 이유 &amp; 업무 예시</strong><span>제조 컬러 부품 선별·원본 검수 시 RGB 반전과 조명 오탐을 막고자 씁니다.</span></div>
+          <div class="mini-card"><strong>2. 이전 한계 → 해결점</strong><span>BGR 혼재·오버플로·JPEG 손실을 채널 변환·포화 연산·PSNR 점검으로 해결합니다.</span></div>
+          <div class="mini-card"><strong>3. 핵심 포인트 (HWC vs CHW)</strong><span>OpenCV는 <b>(H,W,C) uint8</b>, PyTorch는 <b>(C,H,W)</b> 순서로 변환이 필수입니다.</span></div>
+          <div class="mini-card"><strong>4. 부족한 점 &amp; 보완책</strong><span>원근 기울기와 노이즈는 미해결 → <b>Ch.02 기하 변환 · Ch.03 필터</b>로 보완합니다.</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
 
@@ -174,8 +174,8 @@
           </table>
         </div>
         <div class="mini-card-grid" style="margin-top:22px">
-          <div class="mini-card"><strong>조명 변화 내성 핵심</strong><span>BGR은 밝기와 색이 섞여 취약하지만, <b>HSV(H)</b>와 <b>LAB(L)</b>은 분리되어 견고합니다.</span></div>
-          <div class="mini-card"><strong>초급자 단골 체크</strong><span>OpenCV Hue는 0~360이 아닌 <b>0~179</b>이며, 빨간색은 양 끝(0~10, 170~179)을 합쳐야 합니다.</span></div>
+          <div class="mini-card"><strong>이전 한계 → 해결점</strong><span>BGR은 밝기와 색이 섞여 그림자에 취약 → <b>HSV(H)</b>·<b>LAB(L)</b> 분리로 견고화.</span></div>
+          <div class="mini-card"><strong>부족한 점 &amp; 보완책</strong><span>Hue 범위는 <b>0~179</b>이며 저채도 반사광이 섞일 수 있어 S/V 하한·모폴로지 보완.</span></div>
         </div>`;
       A(tblCard, 'up', 0.16, { dur: 0.42 });
 
@@ -197,12 +197,12 @@
         href: 'viz/ch01_image_color.html',
         iframeTitle: 'Ch.01 영상 구조와 색공간 변환 시각화',
         bullets: [
-          '• <b>왜 HSV인가요?</b> 빨간색 캡에 조명이 비치면 RGB 값이 크게 흔들리지만, <b>H(색상)</b> 값은 거의 변하지 않습니다.',
-          '• <b>빨간색 주의!</b> OpenCV Hue(0~179)에서 빨강은 <b>0~10</b>과 <b>170~179</b> 양 끝에 걸쳐 있어 두 범위를 합쳐야 합니다.',
-          '• <b>배치 변환:</b> 폴더 안 수많은 부품 이미지를 한 번에 Gray/HSV/LAB으로 변환해 전처리 파이프라인에 넣습니다.',
+          '• <b>사용 이유·예시:</b> 제조 라인 컬러 부품 선별에서 조명 변동에도 흔들리지 않는 <b>H(색상)</b> 마스크를 얻습니다.',
+          '• <b>이전 한계 → 해결:</b> RGB 임계값 실패와 빨강 경계 누락을 <b>HSV 양끝(0~10, 170~179) 결합</b>으로 해결합니다.',
+          '• <b>배치 자동화:</b> 단건 수동 변환 한계를 넘어 폴더 전체를 Gray/HSV/LAB으로 일괄 변환합니다.',
         ],
-        noteTitle: '초급자 체크포인트',
-        note: '색상 임계값(H)만 보고 자르면 흰색·회색 배경까지 섞일 수 있으니 채도(S)와 명도(V) 하한선을 함께 지정하세요.',
+        noteTitle: '한계 & 보완 방향',
+        note: '흰색·회색 반사광이 섞일 수 있어 S/V 하한선과 모폴로지를 함께 적용하고, 원근 왜곡은 Ch.02에서 보정하세요.',
         links: [['doc', 'Ch.01 교안', 'docs/ch01_image_color.md']],
         abbr: [['CLI', 'Command-Line Interface']],
       });
@@ -231,11 +231,11 @@
         readmePath: 'chapters/ch01_image_color/README.md',
         vizHref: 'viz/ch01_image_color.html',
         files: [
-          { level: 'L1 입문', title: '01_read_write_shape', desc: 'OpenCV 입출력, HWC shape/dtype, PNG vs JPEG PSNR 비교', output: 'comparison_io.png', links: [['ipynb', '.ipynb', 'chapters/ch01_image_color/L1_intro/01_read_write_shape.ipynb'], ['py', '.py', 'chapters/ch01_image_color/L1_intro/01_read_write_shape.py']] },
-          { level: 'L1 입문', title: '02_rgb_bgr_gray', desc: 'BGR↔RGB 변환, Grayscale 변환, 채널 분리·병합 확인', output: 'comparison_rgb_gray.png', links: [['ipynb', '.ipynb', 'chapters/ch01_image_color/L1_intro/02_rgb_bgr_gray.ipynb'], ['py', '.py', 'chapters/ch01_image_color/L1_intro/02_rgb_bgr_gray.py']] },
-          { level: 'L1 입문', title: '03_hsv_lab_conversion', desc: 'HSV·CIE-LAB 변환 및 각 채널 밝기 특성 시각화', output: 'comparison_hsv_lab.png', links: [['ipynb', '.ipynb', 'chapters/ch01_image_color/L1_intro/03_hsv_lab_conversion.ipynb'], ['py', '.py', 'chapters/ch01_image_color/L1_intro/03_hsv_lab_conversion.py']] },
-          { level: 'L2 실무', title: 'hsv_color_masking_cli', desc: '저조도 공정 이미지에서 특정 색상(red/green/blue/yellow) 마스크 분리 CLI', output: 'mask_*.png', links: [['l2', '.py', 'chapters/ch01_image_color/L2_practice/hsv_color_masking_cli.py']] },
-          { level: 'L2 실무', title: 'batch_color_converter', desc: 'batch_parts 폴더 전체 이미지를 HSV/LAB/GRAY로 일괄 변환', output: 'batch_converted/', links: [['l2', '.py', 'chapters/ch01_image_color/L2_practice/batch_color_converter.py']] },
+          { level: 'L1 입문', title: '01_read_write_shape', desc: '원본 무결성 검수: HWC shape/dtype·JPEG PSNR 손실 한계 비교', output: 'comparison_io.png', links: [['ipynb', '.ipynb', 'chapters/ch01_image_color/L1_intro/01_read_write_shape.ipynb'], ['py', '.py', 'chapters/ch01_image_color/L1_intro/01_read_write_shape.py']] },
+          { level: 'L1 입문', title: '02_rgb_bgr_gray', desc: '색 반전 오류 해결: BGR↔RGB·BT.601 Grayscale (색상 소실 주의)', output: 'comparison_rgb_gray.png', links: [['ipynb', '.ipynb', 'chapters/ch01_image_color/L1_intro/02_rgb_bgr_gray.ipynb'], ['py', '.py', 'chapters/ch01_image_color/L1_intro/02_rgb_bgr_gray.py']] },
+          { level: 'L1 입문', title: '03_hsv_lab_conversion', desc: '조명·색 분리 준비: HSV/LAB 채널 특성 (Hue 0~179 주의)', output: 'comparison_hsv_lab.png', links: [['ipynb', '.ipynb', 'chapters/ch01_image_color/L1_intro/03_hsv_lab_conversion.ipynb'], ['py', '.py', 'chapters/ch01_image_color/L1_intro/03_hsv_lab_conversion.py']] },
+          { level: 'L2 실무', title: 'hsv_color_masking_cli', desc: 'RGB 한계 극복: 컬러 부품 HSV 마스킹 CLI (반사광은 S/V 보완)', output: 'mask_*.png', links: [['l2', '.py', 'chapters/ch01_image_color/L2_practice/hsv_color_masking_cli.py']] },
+          { level: 'L2 실무', title: 'batch_color_converter', desc: '수동 변환 한계 극복: batch_parts HSV/LAB/GRAY 일괄 변환', output: 'batch_converted/', links: [['l2', '.py', 'chapters/ch01_image_color/L2_practice/batch_color_converter.py']] },
         ],
         abbr: [['PSNR', 'Peak Signal-to-Noise Ratio']],
       });
@@ -305,7 +305,7 @@
 
       const call = document.createElement('div');
       call.className = 'key-callout';
-      call.innerHTML = `<span class="kc-badge">핵심 요약</span><span>2D 평면 기울임은 <b>Affine(3점)</b>, 카메라 각도 때문에 사다리꼴이 된 계기판·문서는 <b>Homography(4점)</b>로 폅니다.</span>`;
+      call.innerHTML = `<span class="kc-badge">한계 &amp; 해결</span><span>기울어진 계기판·송장은 <b>Affine(3점)</b>으로 못 펴므로 <b>Homography(4점)</b>를 쓰며, 저조도·노이즈는 <b>Ch.03</b>에서 해결합니다.</span>`;
       el.appendChild(call);
       A(call, 'up', 0.24, { dur: 0.4 });
 
@@ -337,7 +337,7 @@
             </tbody>
           </table>
         </div>
-        <div class="mini-card" style="margin-top:20px"><strong>실무 팁: 세그멘테이션 마스크</strong><span>라벨 마스크를 <code>LINEAR</code>로 리사이즈하면 0과 1 사이에 0.5 같은 가짜 클래스가 생깁니다. 마스크는 항상 <b>INTER_NEAREST</b>!</span></div>`;
+        <div class="mini-card" style="margin-top:20px"><strong>이전 한계 → 해결 (마스크)</strong><span><code>LINEAR</code> 축소 시 클래스 ID가 섞이는 문제 → 라벨 맵은 항상 <b>INTER_NEAREST</b> 사용.</span></div>`;
       A(c1, 'up', 0.1, { dur: 0.42 });
 
       const c2 = card(el, { x: 960, y: 205, w: 860, h: 645, pad: 24 });
@@ -353,7 +353,7 @@
             </tbody>
           </table>
         </div>
-        <div class="mini-card" style="margin-top:20px"><strong>Letterbox가 왜 필요할까요?</strong><span>정사각형 모델(예: 224×224)에 넣을 때 원본 비율이 깨지지 않도록 빈 공간에 패딩 색을 채워 정밀도를 지킵니다.</span></div>`;
+        <div class="mini-card" style="margin-top:20px"><strong>부족한 점 &amp; 보완 (Letterbox)</strong><span>강제 스트레치 왜곡은 패딩으로 해결하나, 과한 여백은 연산 낭비·곡면 왜곡은 캘리브레이션 필요.</span></div>`;
       A(c2, 'up', 0.18, { dur: 0.42 });
 
       abbr(el, [['ROI', 'Region of Interest (관심 영역)'], ['DoF', 'Degrees of Freedom (자유도)']]);
@@ -374,12 +374,12 @@
         href: 'viz/ch02_geometry_roi.html',
         iframeTitle: 'Ch.02 기하 변환과 ROI 처리 시각화',
         bullets: [
-          '• <b>계기판 정면 보정:</b> <code>gauge_corners.json</code>의 4개 꼭짓점(TL→TR→BR→BL)을 정면 사각형 좌표로 매핑합니다.',
-          '• <b>OCR·탐지 전처리 효과:</b> 글자·바늘이 수평으로 정렬되면 후속 모델 인식률이 크게 올라갑니다.',
-          '• <b>ROI 일괄 크롭:</b> 부품 전체가 아니라 검사 필요한 결함·마커 구역만 잘라 Letterbox 정형 크기로 통일합니다.',
+          '• <b>사용 이유·예시:</b> 물류 송장·설비 계기판 OCR 전 <b>4개 꼭짓점(TL→TR→BR→BL)</b>을 정면 사각형으로 폅니다.',
+          '• <b>이전 한계 → 해결:</b> 강제 리사이즈 찌그러짐과 Affine 평행선 제약을 <b>Letterbox·Homography</b>로 해결합니다.',
+          '• <b>ROI 일괄 크롭:</b> 불필요 배경을 줄이고 검사 대상 구역만 정형 크기로 잘라 후속 모델에 넘깁니다.',
         ],
-        noteTitle: '초급자 주의사항',
-        note: '4개 꼭짓점 순서가 꼬이면 결과 이미지가 모래시계처럼 뒤집힙니다. 좌상 → 우상 → 우하 → 좌하 시계 방향을 꼭 맞추세요.',
+        noteTitle: '한계 & 보완 방향',
+        note: '꼭짓점 순서가 꼬이면 결과가 뒤집히며 렌즈 곡면 왜곡은 캘리브레이션이 필요합니다. 저조도 잡음은 Ch.03으로 연결됩니다.',
         links: [['doc', 'Ch.02 교안', 'docs/ch02_geometry_roi.md']],
         abbr: [['OCR', 'Optical Character Recognition']],
       });
@@ -408,11 +408,11 @@
         readmePath: 'chapters/ch02_geometry_roi/README.md',
         vizHref: 'viz/ch02_geometry_roi.html',
         files: [
-          { level: 'L1 입문', title: '01_resize_crop_flip', desc: '보간법(AREA/LINEAR/CUBIC) 비교, Crop, Rotate, Flip', output: 'comparison_resize_flip.png', links: [['ipynb', '.ipynb', 'chapters/ch02_geometry_roi/L1_intro/01_resize_crop_flip.ipynb'], ['py', '.py', 'chapters/ch02_geometry_roi/L1_intro/01_resize_crop_flip.py']] },
-          { level: 'L1 입문', title: '02_affine_transform', desc: '3점 매핑 기반 회전·이동·전단(Shear) 2×3 행렬 변환', output: 'comparison_affine.png', links: [['ipynb', '.ipynb', 'chapters/ch02_geometry_roi/L1_intro/02_affine_transform.ipynb'], ['py', '.py', 'chapters/ch02_geometry_roi/L1_intro/02_affine_transform.py']] },
-          { level: 'L1 입문', title: '03_perspective_homography', desc: '4점 매핑 기반 원근 변환(Homography) 정면 보정', output: 'comparison_homography.png', links: [['ipynb', '.ipynb', 'chapters/ch02_geometry_roi/L1_intro/03_perspective_homography.ipynb'], ['py', '.py', 'chapters/ch02_geometry_roi/L1_intro/03_perspective_homography.py']] },
-          { level: 'L2 실무', title: 'gauge_perspective_rectifier', desc: 'JSON 4꼭짓점으로 기울어진 계기판을 정면 사각형으로 펴는 파이프라인', output: 'rectified_gauge.png', links: [['l2', '.py', 'chapters/ch02_geometry_roi/L2_practice/gauge_perspective_rectifier.py']] },
-          { level: 'L2 실무', title: 'roi_batch_cropper', desc: 'roi_targets.json 좌표 목록을 읽어 Letterbox 포함 일괄 크롭', output: 'roi_letterbox_grid.png', links: [['l2', '.py', 'chapters/ch02_geometry_roi/L2_practice/roi_batch_cropper.py']] },
+          { level: 'L1 입문', title: '01_resize_crop_flip', desc: '축소/확대 화질 보호: AREA/LINEAR/CUBIC 비교 (강제 리사이즈 왜곡 주의)', output: 'comparison_resize_flip.png', links: [['ipynb', '.ipynb', 'chapters/ch02_geometry_roi/L1_intro/01_resize_crop_flip.ipynb'], ['py', '.py', 'chapters/ch02_geometry_roi/L1_intro/01_resize_crop_flip.py']] },
+          { level: 'L1 입문', title: '02_affine_transform', desc: '평면 정렬·전단: 3점 2×3 행렬 (원근 사다리꼴 보정 불가 한계)', output: 'comparison_affine.png', links: [['ipynb', '.ipynb', 'chapters/ch02_geometry_roi/L1_intro/02_affine_transform.ipynb'], ['py', '.py', 'chapters/ch02_geometry_roi/L1_intro/02_affine_transform.py']] },
+          { level: 'L1 입문', title: '03_perspective_homography', desc: 'Affine 한계 해결: 4점 원근 변환 정면 보정 (순서 오입력 주의)', output: 'comparison_homography.png', links: [['ipynb', '.ipynb', 'chapters/ch02_geometry_roi/L1_intro/03_perspective_homography.ipynb'], ['py', '.py', 'chapters/ch02_geometry_roi/L1_intro/03_perspective_homography.py']] },
+          { level: 'L2 실무', title: 'gauge_perspective_rectifier', desc: '계기판·송장 자동 정렬: 꼭짓점 정렬 + Homography (곡면은 캘리브레이션)', output: 'rectified_gauge.png', links: [['l2', '.py', 'chapters/ch02_geometry_roi/L2_practice/gauge_perspective_rectifier.py']] },
+          { level: 'L2 실무', title: 'roi_batch_cropper', desc: '비율 찌그러짐 해결: JSON ROI Letterbox 일괄 크롭 (여백 비율 주의)', output: 'roi_letterbox_grid.png', links: [['l2', '.py', 'chapters/ch02_geometry_roi/L2_practice/roi_batch_cropper.py']] },
         ],
         abbr: [['JSON', 'JavaScript Object Notation']],
       });

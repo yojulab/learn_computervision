@@ -28,12 +28,12 @@
         ],
         tableTitle: 'Part 3 포함 챕터',
         rows: [
-          ['Ch.05', '데이터셋 포맷과 EDA', 'VOC/COCO/YOLO 좌표 변환 및 4대 라벨 결함 진단', 'chapters/ch05_dataset_format_eda'],
-          ['Ch.06', '데이터 증강 파이프라인', '정규화·텐서, BBox 동기화 증강, 재현성 감사', 'chapters/ch06_augmentation_pipeline'],
+          ['Ch.05', '데이터셋 포맷과 EDA', '포맷 혼재·불량 라벨 한계 → 변환기·4대 결함 EDA (학습 전 검수)', 'chapters/ch05_dataset_format_eda'],
+          ['Ch.06', '데이터 증강 파이프라인', '박스 이탈·비재현성 한계 → AlbumentationsX 동기화·SHA-256 감사', 'chapters/ch06_augmentation_pipeline'],
         ],
         highlights: [
-          ['학습 전 필수 검문', '범위 밖 박스나 빈 라벨 하나가 YOLO 학습 오류·성능 저하를 유발'],
-          ['증강 최대 사고 방지', '회전·반전 시 이미지와 BBox 좌표를 반드시 함께 변환해야 함'],
+          ['이전 한계 → 해결', '범위 밖 박스·밀린 라벨 오류를 Clip 변환·EDA·동기화 증강으로 차단'],
+          ['남은 한계 · 다음 연결', '모델 학습·평가·경량화 서빙은 후속 3개 저장소로 이어짐'],
         ],
         callout: '데이터셋이 크고 모델이 좋아도, "틀린 라벨"이나 "밀린 박스"가 들어가면 어떻게 될까?',
         abbr: [['EDA', 'Exploratory Data Analysis'], ['BBox', 'Bounding Box']],
@@ -99,7 +99,7 @@
 
       const call = document.createElement('div');
       call.className = 'key-callout';
-      call.innerHTML = `<span class="kc-badge">주의</span><span>COCO는 <code>category_id</code>가 1부터 시작하는 경우가 많지만, <b>YOLO 클래스 번호는 항상 0부터 시작</b>합니다.</span>`;
+      call.innerHTML = `<span class="kc-badge">한계 &amp; 해결</span><span>COCO 1-based vs YOLO 0-based 오프셋 오류는 변환기로 막으나, <b>오분류·누락 라벨 자체는 사람 검수</b>가 필요합니다.</span>`;
       el.appendChild(call);
       A(call, 'up', 0.24, { dur: 0.4 });
 
@@ -165,12 +165,12 @@
         href: 'viz/ch05_dataset_format_eda.html',
         iframeTitle: 'Ch.05 비전 데이터셋 포맷과 EDA 시각화',
         bullets: [
-          '• <b>샘플 속 숨은 결함:</b> <code>coco_instances.json</code>에는 초소형(3×3) 박스, 범위 이탈 박스, 라벨 누락 이미지가 일부러 들어 있습니다.',
-          '• <b>자동 클리핑 변환:</b> 변환 CLI가 이미지 경계 밖 좌표를 안전하게 잘라내고(<code>clip</code>) <code>data.yaml</code>까지 한 번에 만듭니다.',
-          '• <b>라벨 검수 우선:</b> 모델 성능을 1% 올리기 전에 데이터 결함 1건을 고치는 것이 훨씬 빠르고 확실합니다.',
+          '• <b>사용 이유·예시:</b> 객체 탐지(YOLO) 학습 전 포맷 혼재와 불량 라벨로 인한 GPU 시간 낭비를 차단합니다.',
+          '• <b>이전 한계 → 해결:</b> 수동 변환 오류·경계 이탈 예외를 <b>자동 Clip 변환·4대 결함 EDA</b>로 해결합니다.',
+          '• <b>샘플 검수 체험:</b> <code>coco_instances.json</code>에 심어둔 초소형·이탈·누락 결함을 직접 잡아냅니다.',
         ],
-        noteTitle: '초급자 체크포인트',
-        note: '변환 후 반드시 몇 장을 샘플로 뽑아 박스가 정확한 위치에 그려졌는지 눈으로 확인하세요.',
+        noteTitle: '한계 & 보완 방향',
+        note: '오분류·실제 배경 여부는 사람 검수가 필요하며, 데이터 수량 부족·텐서화는 Ch.06 증강 파이프라인으로 이어집니다.',
         links: [['doc', 'Ch.05 교안', 'docs/ch05_dataset_format_eda.md']],
         abbr: [['CLI', 'Command-Line Interface']],
       });
@@ -199,11 +199,11 @@
         readmePath: 'chapters/ch05_dataset_format_eda/README.md',
         vizHref: 'viz/ch05_dataset_format_eda.html',
         files: [
-          { level: 'L1 입문', title: '01_voc_xml_parse', desc: 'Pascal VOC XML 파싱 및 바운딩박스 시각화', output: 'voc_parsed_preview.png', links: [['ipynb', '.ipynb', 'chapters/ch05_dataset_format_eda/L1_intro/01_voc_xml_parse.ipynb'], ['py', '.py', 'chapters/ch05_dataset_format_eda/L1_intro/01_voc_xml_parse.py']] },
-          { level: 'L1 입문', title: '02_coco_json_explore', desc: 'COCO JSON 3단 구조(images/annotations/categories) 탐색', output: 'coco_summary.json', links: [['ipynb', '.ipynb', 'chapters/ch05_dataset_format_eda/L1_intro/02_coco_json_explore.ipynb'], ['py', '.py', 'chapters/ch05_dataset_format_eda/L1_intro/02_coco_json_explore.py']] },
-          { level: 'L1 입문', title: '03_yolo_txt_format', desc: 'YOLO 정규화 좌표(cx,cy,w,h) ↔ 픽셀 좌표 상호 변환', output: 'yolo_roundtrip.png', links: [['ipynb', '.ipynb', 'chapters/ch05_dataset_format_eda/L1_intro/03_yolo_txt_format.ipynb'], ['py', '.py', 'chapters/ch05_dataset_format_eda/L1_intro/03_yolo_txt_format.py']] },
-          { level: 'L2 실무', title: 'coco_to_yolo_converter', desc: '경계 클리핑 포함 COCO JSON → YOLO TXT & data.yaml 변환 CLI', output: 'yolo_converted/data.yaml', links: [['l2', '.py', 'chapters/ch05_dataset_format_eda/L2_practice/coco_to_yolo_converter.py']] },
-          { level: 'L2 실무', title: 'dataset_eda_validator', desc: '클래스 불균형·누락·초소형·범위 이탈 박스 자동 진단 리포트', output: 'eda_report.json', links: [['l2', '.py', 'chapters/ch05_dataset_format_eda/L2_practice/dataset_eda_validator.py']] },
+          { level: 'L1 입문', title: '01_voc_xml_parse', desc: 'VOC 좌표 이해: XML 파싱·오버레이 (이미지당 파일 증가 한계)', output: 'voc_parsed_preview.png', links: [['ipynb', '.ipynb', 'chapters/ch05_dataset_format_eda/L1_intro/01_voc_xml_parse.ipynb'], ['py', '.py', 'chapters/ch05_dataset_format_eda/L1_intro/01_voc_xml_parse.py']] },
+          { level: 'L1 입문', title: '02_coco_json_explore', desc: 'COCO 3단 구조 탐색: 통합 JSON 이해 (1-based ID 오프셋 주의)', output: 'coco_summary.json', links: [['ipynb', '.ipynb', 'chapters/ch05_dataset_format_eda/L1_intro/02_coco_json_explore.ipynb'], ['py', '.py', 'chapters/ch05_dataset_format_eda/L1_intro/02_coco_json_explore.py']] },
+          { level: 'L1 입문', title: '03_yolo_txt_format', desc: 'YOLO 정규화 검증: cx,cy,w,h 역변환 (원본 해상도 별도 관리)', output: 'yolo_roundtrip.png', links: [['ipynb', '.ipynb', 'chapters/ch05_dataset_format_eda/L1_intro/03_yolo_txt_format.ipynb'], ['py', '.py', 'chapters/ch05_dataset_format_eda/L1_intro/03_yolo_txt_format.py']] },
+          { level: 'L2 실무', title: 'coco_to_yolo_converter', desc: '수동 변환 오류 해결: 경계 Clip·data.yaml 자동 생성 CLI', output: 'yolo_converted/data.yaml', links: [['l2', '.py', 'chapters/ch05_dataset_format_eda/L2_practice/coco_to_yolo_converter.py']] },
+          { level: 'L2 실무', title: 'dataset_eda_validator', desc: '불량 라벨 사전 차단: 4대 결함 진단 (오분류는 사람 검수 필수)', output: 'eda_report.json', links: [['l2', '.py', 'chapters/ch05_dataset_format_eda/L2_practice/dataset_eda_validator.py']] },
         ],
         abbr: [['EDA', 'Exploratory Data Analysis']],
       });
@@ -303,7 +303,7 @@
             </tbody>
           </table>
         </div>
-        <div class="mini-card" style="margin-top:18px"><strong>L3 결정론적 증강 감사</strong><span>동일 <code>seed</code>로 두 번 실행해 SHA-256 해시가 같은지 확인하면 실험 재현성이 보장됩니다.</span></div>`;
+        <div class="mini-card" style="margin-top:18px"><strong>한계 &amp; 보완 (재현성 감사)</strong><span>동일 <code>seed</code> SHA-256 검증으로 불일치 해결. 학습 에폭엔 다양성 분리.</span></div>`;
       A(c2, 'up', 0.18, { dur: 0.42 });
 
       abbr(el, [['SHA-256', 'Secure Hash Algorithm 256-bit (동일성 지문)']]);
@@ -324,12 +324,12 @@
         href: 'viz/ch06_augmentation_pipeline.html',
         iframeTitle: 'Ch.06 데이터 증강 파이프라인 시각화',
         bullets: [
-          '• <b>AlbumentationsX 호환:</b> <code>HorizontalFlip</code>, <code>RandomBrightnessContrast(brightness_range=...)</code>, <code>Affine</code>, <code>GaussianBlur(blur_range=...)</code> 최신 API 사용.',
-          '• <b>원클릭 E2E 실행기:</b> 원본 → CLAHE/블러 정제 → 증강 → 비교 리포트 그리드를 한 번에 저장합니다.',
-          '• <b>시드 재현성 감사:</b> 팀원이 같은 결과로 디버깅할 수 있도록 <code>seed</code> 고정과 박스 유효성을 JSON으로 증명합니다.',
+          '• <b>사용 이유·예시:</b> 소량 제조 결함 데이터를 AlbumentationsX로 확장하고 모델 입력 텐서 규격을 맞춥니다.',
+          '• <b>이전 한계 → 해결:</b> 수동 변환 시 BBox 이탈·팀별 결과 불일치를 <b>동기화·SHA-256 시드 감사</b>로 해결합니다.',
+          '• <b>원클릭 E2E:</b> 원본 정제(CLAHE/블러)부터 증강 비교 리포트까지 재현 가능한 파이프라인으로 묶습니다.',
         ],
-        noteTitle: '초급자 체크포인트',
-        note: '좌우 반전 후 숫자가 거꾸로 읽히는 계기판처럼, <b>도메인 의미가 깨지는 증강</b>은 꺼두세요.',
+        noteTitle: '한계 & 다음 연결',
+        note: '계기판 반전 등 의미 파괴 변환은 배제해야 하며, 실제 모델 학습·서빙은 후속 저장소(learn_dl_cnn_core 등)로 이어집니다.',
         links: [['doc', 'Ch.06 교안', 'docs/ch06_augmentation_pipeline.md']],
         abbr: [['E2E', 'End-to-End']],
       });
@@ -358,11 +358,11 @@
         readmePath: 'chapters/ch06_augmentation_pipeline/README.md',
         vizHref: 'viz/ch06_augmentation_pipeline.html',
         files: [
-          { level: 'L1 입문', title: '01_normalization_tensor', desc: 'Min-Max, ImageNet Mean/Std 정규화 및 NCHW 텐서 왕복 검증', output: 'normalization_compare.png', links: [['ipynb', '.ipynb', 'chapters/ch06_augmentation_pipeline/L1_intro/01_normalization_tensor.ipynb'], ['py', '.py', 'chapters/ch06_augmentation_pipeline/L1_intro/01_normalization_tensor.py']] },
-          { level: 'L1 입문', title: '02_albumentations_basic', desc: 'AlbumentationsX 기하·광학 증강 개별 적용 시각화', output: 'albumentations_basic.png', links: [['ipynb', '.ipynb', 'chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.ipynb'], ['py', '.py', 'chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.py']] },
-          { level: 'L2 실무', title: 'bbox_sync_augmentor', desc: 'COCO bbox 동기화 및 min_visibility=0.3 필터 증강 파이프라인', output: 'bbox_sync_aug.png', links: [['l2', '.py', 'chapters/ch06_augmentation_pipeline/L2_practice/bbox_sync_augmentor.py']] },
-          { level: 'L2 실무', title: 'e2e_preprocess_runner', desc: '원본 정제 → 증강 → 시각화 리포트 그리드 원클릭 실행기', output: 'e2e_report_grid.png', links: [['l2', '.py', 'chapters/ch06_augmentation_pipeline/L2_practice/e2e_preprocess_runner.py']] },
-          { level: 'L3 심화', title: 'deterministic_aug_audit', desc: 'seed 고정 SHA-256 재현성 & 바운딩박스 경계 유효성 감사 JSON', output: 'aug_audit_report.json', links: [['l3', '.py', 'chapters/ch06_augmentation_pipeline/L3_advanced/deterministic_aug_audit.py']] },
+          { level: 'L1 입문', title: '01_normalization_tensor', desc: '전이학습 수렴 보장: ImageNet 정규화·NCHW (자체 통계 보완)', output: 'normalization_compare.png', links: [['ipynb', '.ipynb', 'chapters/ch06_augmentation_pipeline/L1_intro/01_normalization_tensor.ipynb'], ['py', '.py', 'chapters/ch06_augmentation_pipeline/L1_intro/01_normalization_tensor.py']] },
+          { level: 'L1 입문', title: '02_albumentations_basic', desc: '소량 데이터 확장: AlbumentationsX 기하·광학 (의미 파괴 주의)', output: 'albumentations_basic.png', links: [['ipynb', '.ipynb', 'chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.ipynb'], ['py', '.py', 'chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.py']] },
+          { level: 'L2 실무', title: 'bbox_sync_augmentor', desc: '박스 이탈 사고 방지: BBox 동기화·min_visibility (초소형 주의)', output: 'bbox_sync_aug.png', links: [['l2', '.py', 'chapters/ch06_augmentation_pipeline/L2_practice/bbox_sync_augmentor.py']] },
+          { level: 'L2 실무', title: 'e2e_preprocess_runner', desc: '배치 일관성 확보: 정제→증강 원클릭 실행 (학습 루프는 후속)', output: 'e2e_report_grid.png', links: [['l2', '.py', 'chapters/ch06_augmentation_pipeline/L2_practice/e2e_preprocess_runner.py']] },
+          { level: 'L3 심화', title: 'deterministic_aug_audit', desc: '비재현성 한계 해결: SHA-256·경계 감사 (에폭 다양성 분리)', output: 'aug_audit_report.json', links: [['l3', '.py', 'chapters/ch06_augmentation_pipeline/L3_advanced/deterministic_aug_audit.py']] },
         ],
         abbr: [['NCHW', 'Batch-Channel-Height-Width'], ['SHA-256', 'Secure Hash Algorithm 256-bit']],
       });

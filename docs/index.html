@@ -55,35 +55,35 @@
         <a class="deck-card" href="prologue.html">
           <span class="chip" style="background:#DCE6FF;color:#1E4FD0;align-self:flex-start">Prologue · 4 Slides</span>
           <h3>입문 오리엔테이션: 왜 전처리가 먼저일까?</h3>
-          <p>강사 소개, 원본 불량 이미지가 만드는 AI 오탐 사고(<code>[A]</code> 키 공개), 4대 안전 원칙, 외부 파일 없는 합성 샘플 데이터셋 구조를 다룹니다.</p>
+          <p>강사 소개, 원본 불량 이미지가 만드는 AI 오탐 사고(<code>[A]</code> 키 공개), 4대 안전 원칙, 합성 데이터로 외부 파일 누락 한계를 해결하는 구조를 다룹니다.</p>
           <span class="deck-cta">프롤로그 열기 →</span>
         </a>
 
         <a class="deck-card" href="lecture.html">
           <span class="chip" style="background:#D5F2E6;color:#0B8A5F;align-self:flex-start">Main · 3 Parts · 6 Chapters · 32 Slides</span>
           <h3>이미지 전처리 전체 본편 (통합 32장)</h3>
-          <p>Opening → Part 1(Ch.01~02) → Part 2(Ch.03~04) → Part 3(Ch.05~06) → Closing 치트시트까지 다이어그램·표·GitHub 링크로 한 번에 완주합니다.</p>
+          <p>색공간·원근 보정·저조도 개선·결함 ROI·라벨 EDA·AlbumentationsX 증강까지 실무 사용 이유와 단계별 한계 극복 흐름을 32장으로 완주합니다.</p>
           <span class="deck-cta">전체 강의 열기 →</span>
         </a>
 
         <a class="deck-card" href="lecture.html#p1-intro">
           <span class="chip" style="background:#DCE6FF;color:#1E4FD0;align-self:flex-start">Part 1 · Ch.01~02 (9 Slides)</span>
           <h3>픽셀·색공간 &amp; 기하 변환</h3>
-          <p>숫자 격자(<code>H×W×C</code>), BGR/RGB/HSV/LAB 변환, Resize 보간법, Letterbox, 3점 Affine, 4점 Homography 계기판 정면 보정.</p>
+          <p>제조 컬러 선별·계기판 원근 보정에 쓰며, RGB 조명 혼재·강제 리사이즈 왜곡 한계를 HSV/LAB·Letterbox·4점 Homography로 해결합니다.</p>
           <span class="deck-cta">Part 1 바로 열기 →</span>
         </a>
 
         <a class="deck-card" href="lecture.html#p2-intro">
           <span class="chip" style="background:#FDEFD3;color:#9A5B00;align-self:flex-start">Part 2 · Ch.03~04 (9 Slides)</span>
           <h3>명암·필터링 &amp; 엣지·비디오</h3>
-          <p>히스토그램, HE vs CLAHE, Gaussian/Median/Bilateral 필터, Otsu/Adaptive 이진화, Sobel/Canny, 모폴로지, 컨투어, 멀티스레드 비디오 리더.</p>
+          <p>저조도 라인 보정·PCB 결함 ROI·CCTV 스트림에 쓰며, 전역 HE 과포화·단일 루프 병목을 CLAHE·Bilateral·멀티스레드 큐로 극복합니다.</p>
           <span class="deck-cta">Part 2 바로 열기 →</span>
         </a>
 
         <a class="deck-card" href="lecture.html#p3-intro">
           <span class="chip" style="background:#E6E0FF;color:#5B3FD6;align-self:flex-start">Part 3 · Ch.05~06 (9 Slides)</span>
           <h3>데이터셋 포맷·EDA &amp; 증강</h3>
-          <p>VOC XML, COCO JSON, YOLO TXT 상호 변환과 4대 결함 EDA 진단, 정규화/텐서 변환, AlbumentationsX 바운딩박스 동기화 증강.</p>
+          <p>탐지 모델 학습 전 불량 라벨·박스 이탈 사고를 VOC/COCO/YOLO 변환·EDA 리포트·AlbumentationsX BBox 동기화 증강으로 차단합니다.</p>
           <span class="deck-cta">Part 3 바로 열기 →</span>
         </a>
       </div>
@@ -108,7 +108,7 @@
             <tr>
               <th scope="row">Part 1</th>
               <td data-label="챕터"><b>Ch.01</b> 영상·색공간</td>
-              <td data-label="주제">HWC/CHW, BGR↔RGB, HSV/LAB 색상 마스킹</td>
+              <td data-label="주제">제조 컬러 선별 · RGB 조명 혼재 한계를 HSV/LAB·색상 마스킹으로 해결</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch01-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch01_image_color.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch01_image_color.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_cv_preprocessing/tree/main/chapters/ch01_image_color" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -116,7 +116,7 @@
             <tr>
               <th scope="row">Part 1</th>
               <td data-label="챕터"><b>Ch.02</b> 기하·ROI</td>
-              <td data-label="주제">Resize 보간법, Letterbox, Affine, Homography</td>
+              <td data-label="주제">계기판·송장 보정 · 리사이즈 왜곡/원근 기울기를 Letterbox·Homography로 해결</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch02-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch02_geometry_roi.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch02_geometry_roi.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_cv_preprocessing/tree/main/chapters/ch02_geometry_roi" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -124,7 +124,7 @@
             <tr>
               <th scope="row">Part 2</th>
               <td data-label="챕터"><b>Ch.03</b> 명암·필터</td>
-              <td data-label="주제">HE vs CLAHE, 노이즈 필터, Otsu/Adaptive 이진화</td>
+              <td data-label="주제">저조도 라인 보정 · HE 과포화·엣지 뭉개짐을 LAB CLAHE·Bilateral·Adaptive로 극복</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch03-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch03_histogram_filter.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch03_histogram_filter.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_cv_preprocessing/tree/main/chapters/ch03_histogram_filter" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -132,7 +132,7 @@
             <tr>
               <th scope="row">Part 2</th>
               <td data-label="챕터"><b>Ch.04</b> 엣지·비디오</td>
-              <td data-label="주제">Sobel/Canny, 모폴로지, 컨투어 ROI, 멀티스레드 리더</td>
+              <td data-label="주제">PCB 결함 ROI·CCTV · 단일 루프 병목·노이즈를 Canny·모폴로지·멀티스레드 큐로 해결</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch04-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch04_edge_contour_video.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch04_edge_contour_video.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_cv_preprocessing/tree/main/chapters/ch04_edge_contour_video" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -140,7 +140,7 @@
             <tr>
               <th scope="row">Part 3</th>
               <td data-label="챕터"><b>Ch.05</b> 포맷·EDA</td>
-              <td data-label="주제">VOC/COCO/YOLO 변환 및 4대 라벨 결함 EDA</td>
+              <td data-label="주제">탐지 데이터셋 검수 · 포맷 혼재·불량 라벨 오류를 변환기·4대 결함 EDA로 차단</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch05-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch05_dataset_format_eda.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch05_dataset_format_eda.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_cv_preprocessing/tree/main/chapters/ch05_dataset_format_eda" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -148,7 +148,7 @@
             <tr>
               <th scope="row">Part 3</th>
               <td data-label="챕터"><b>Ch.06</b> 증강 파이프</td>
-              <td data-label="주제">ImageNet 정규화, AlbumentationsX BBox 동기화 증강</td>
+              <td data-label="주제">소량 결함 확장 · 박스 이탈·비재현성 한계를 AlbumentationsX 동기화·시드 감사로 해결</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch06-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch06_augmentation_pipeline.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch06_augmentation_pipeline.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_cv_preprocessing/tree/main/chapters/ch06_augmentation_pipeline" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>

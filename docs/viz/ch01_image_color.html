@@ -85,6 +85,21 @@
 </svg></div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.01 사용 이유, 이전 한계 해결점 및 부족한 점 표">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>조명 변화가 큰 <strong>제조 외관 검사·컬러 부품 선별</strong>에서 채널 반전 오류 없이 색상 영역을 안정적으로 분리하고 원본 화질 손실(PSNR)을 점검합니다.</td>
+              <td>OpenCV BGR 원본을 그대로 표시해 색이 반전되거나 조명 변화로 RGB 임계값이 무너지던 문제 → <code>BGR↔RGB</code>, BT.601 Gray, <code>HSV/LAB</code> 분해 및 빨강 양끝 결합으로 해결합니다.</td>
+              <td>저채도 반사광과 색온도 변화가 섞일 수 있어 S/V 하한선·모폴로지 보완이 필요하며, 기하 기울기·노이즈는 <strong>Ch.02~03</strong>으로 이어집니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
       <h2>핵심 비교표</h2>
       <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.01 영상 구조와 색공간 변환 비교표">
         <table><thead><tr><th scope="col">색공간</th><th scope="col">채널 의미</th><th scope="col">값 범위</th><th scope="col">조명 변화 내성</th><th scope="col">추천 활용</th></tr></thead><tbody><tr><th scope="row">BGR / RGB</th><td>파랑·초록·빨강 3원색</td><td>0 ~ 255</td><td>낮음 (밝기·색상 결합)</td><td>입출력 및 화면 표시</td></tr><tr><th scope="row">Grayscale</th><td>단일 밝기(휘도)</td><td>0 ~ 255</td><td>보통</td><td>엣지·이진화·속도 최적화</td></tr><tr><th scope="row">HSV</th><td>색상(H)·채도(S)·명도(V)</td><td>H: 0~179, S/V: 0~255</td><td>높음 (H 채널 분리)</td><td>컬러 부품 마스킹</td></tr><tr><th scope="row">CIE-LAB</th><td>명도(L)·색차(a, b)</td><td>0 ~ 255 (OpenCV)</td><td>매우 높음 (L 독립)</td><td>저조도 CLAHE 대비 보정</td></tr></tbody></table>
