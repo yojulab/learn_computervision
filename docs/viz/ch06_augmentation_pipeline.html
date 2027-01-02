@@ -21,8 +21,8 @@
     .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
     .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
     .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
-    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
-    .diag svg { max-width: 100%; height: auto; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
     .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
@@ -41,12 +41,37 @@
     <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">텐서 레이아웃</div><div class="k-val">HWC → NCHW</div><div class="k-sub">PyTorch 표준 (B, 3, H, W)</div></div><div class="kpi"><div class="k-label">ImageNet 평균</div><div class="k-val">[0.485, 0.456, 0.406]</div><div class="k-sub">RGB 기준 float32 정규화</div></div><div class="kpi"><div class="k-label">ImageNet 표준편차</div><div class="k-val">[0.229, 0.224, 0.225]</div><div class="k-sub">(x - mean) / std</div></div><div class="kpi"><div class="k-label">잘림 박스 방어</div><div class="k-val">min_visibility=0.3</div><div class="k-sub">사라진 객체 라벨 자동 제외</div></div></section>
     <section class="card">
       <h2>처리 흐름 다이어그램</h2>
-      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
-  A[&quot;원본 BGR uint8 (H,W,C)&quot;] --&gt; B[&quot;RGB 변환 + 정제(CLAHE)&quot;]
-  B --&gt; C[&quot;Albumentations 동기화 증강&quot;]
-  C --&gt; D[&quot;광학 증강 (밝기·대비·블러)&quot;]
-  C --&gt; E[&quot;기하 증강 (반전·아핀 + BBox 동시 변환)&quot;]
-  D &amp; E --&gt; F[&quot;min_visibility 필터 &amp; NCHW 정규화 텐서&quot;]</pre></div>
+      <div class="diag"><svg viewBox="0 0 1080 296" role="img" aria-label="Ch.06 광학 및 기하 동기화 증강 후 NCHW 정규화 텐서 변환 흐름">
+  <defs><marker id="v6-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+  <!-- Input -->
+  <rect x="18" y="99" width="184" height="98" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+  <text x="110" y="134" dy="0.35em" text-anchor="middle" font-size="16" font-weight="800" fill="#f8fafc">원본 BGR uint8</text>
+  <text x="110" y="165" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#cbd5e1">(H, W, C) 배열</text>
+  <line x1="204" y1="148" x2="236" y2="148" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v6-arr)"/>
+  <!-- RGB + CLAHE -->
+  <rect x="244" y="99" width="194" height="98" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="341" y="134" dy="0.35em" text-anchor="middle" font-size="16" font-weight="800" fill="#eff6ff">RGB 변환 + 정제</text>
+  <text x="341" y="165" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#bfdbfe">CLAHE · 노이즈 완화</text>
+  <!-- 2 Branches -->
+  <path d="M 440 148 C 470 148, 466 84, 502 84" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v6-arr)"/>
+  <path d="M 440 148 C 470 148, 466 212, 502 212" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v6-arr)"/>
+
+  <rect x="510" y="34" width="268" height="100" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="644" y="70" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#fef3c7">광학 증강 (Optical)</text>
+  <text x="644" y="102" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fde68a">밝기 · 대비 · 블러 (BBox 불변)</text>
+
+  <rect x="510" y="162" width="268" height="100" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+  <text x="644" y="198" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#f5f3ff">기하 증강 (Geometric)</text>
+  <text x="644" y="230" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ddd6fe">반전 · 아핀 + BBox 동시 변환</text>
+  <!-- Merge to Output -->
+  <path d="M 780 84 C 814 84, 808 148, 838 148" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <path d="M 780 212 C 814 212, 808 148, 838 148" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <line x1="838" y1="148" x2="854" y2="148" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v6-arr)"/>
+
+  <rect x="862" y="99" width="200" height="98" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+  <text x="962" y="134" dy="0.35em" text-anchor="middle" font-size="16" font-weight="800" fill="#ecfdf5">NCHW 정규화 텐서</text>
+  <text x="962" y="165" dy="0.35em" text-anchor="middle" font-size="13" font-weight="600" fill="#a7f3d0">min_visibility 필터 적용</text>
+</svg></div>
     </section>
     <section class="card">
       <h2>핵심 비교표</h2>
@@ -59,19 +84,5 @@
       <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L1_intro/01_normalization_tensor.ipynb" target="_blank" rel="noopener noreferrer">📓 01 정규화·텐서 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.ipynb" target="_blank" rel="noopener noreferrer">📓 02 Albumentations (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L2_practice/bbox_sync_augmentor.py" target="_blank" rel="noopener noreferrer">🛠️ BBox 동기화 증강기 ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L2_practice/e2e_preprocess_runner.py" target="_blank" rel="noopener noreferrer">🛠️ E2E 전처리 실행기 ↗</a><a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch06_augmentation_pipeline/L3_advanced/deterministic_aug_audit.py" target="_blank" rel="noopener noreferrer">🚀 결정론적 증강 감사 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch06_augmentation_pipeline.md" target="_blank" rel="noopener noreferrer">📖 Ch.06 교안 ↗</a></div>
     </section>
   </main>
-  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
-    const renderWhenVisible = () => {
-      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
-        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
-        return true;
-      }
-      return false;
-    };
-    if (!renderWhenVisible()) {
-      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
-    }
-  </script>
 </body>
 </html>

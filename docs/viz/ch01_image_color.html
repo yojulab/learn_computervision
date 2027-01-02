@@ -21,8 +21,8 @@
     .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
     .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
     .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
-    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
-    .diag svg { max-width: 100%; height: auto; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
     .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
@@ -41,13 +41,48 @@
     <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">배열 형태</div><div class="k-val">H × W × C</div><div class="k-sub">OpenCV 기본 (480, 640, 3)</div></div><div class="kpi"><div class="k-label">채널 순서</div><div class="k-val">BGR → RGB</div><div class="k-sub">Matplotlib 출력 시 필수 변환</div></div><div class="kpi"><div class="k-label">HSV 범위 (OpenCV)</div><div class="k-val">H: 0~179</div><div class="k-sub">S: 0~255, V: 0~255</div></div><div class="kpi"><div class="k-label">권장 저장 방식</div><div class="k-val">PNG 무손실</div><div class="k-sub">JPEG 손실 대비 PSNR 비교</div></div></section>
     <section class="card">
       <h2>처리 흐름 다이어그램</h2>
-      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
-  A[&quot;원본 파일 (PNG/JPG)&quot;] --&gt; B[&quot;cv2.imread (BGR, uint8)&quot;]
-  B --&gt; C{&quot;색공간 선택&quot;}
-  C --&gt;|&quot;시각화&quot;| D[&quot;RGB 변환&quot;]
-  C --&gt;|&quot;형태·밝기&quot;| E[&quot;Grayscale (H x W)&quot;]
-  C --&gt;|&quot;색상 분리&quot;| F[&quot;HSV (H/S/V)&quot;]
-  C --&gt;|&quot;조명 보정&quot;| G[&quot;CIE-LAB (L/a/b)&quot;]</pre></div>
+      <div class="diag"><svg viewBox="0 0 1080 392" role="img" aria-label="Ch.01 색공간 변환 4분기 처리 흐름 다이어그램">
+  <defs><marker id="v1-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+  <!-- Source -->
+  <rect x="20" y="148" width="190" height="96" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+  <text x="115" y="182" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#f8fafc">원본 파일</text>
+  <text x="115" y="212" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#cbd5e1">PNG / JPG</text>
+  <line x1="212" y1="196" x2="258" y2="196" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#v1-arr)"/>
+  <!-- cv2.imread -->
+  <rect x="266" y="148" width="218" height="96" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="375" y="182" dy="0.35em" text-anchor="middle" font-size="17.5" font-weight="800" fill="#eff6ff">cv2.imread()</text>
+  <text x="375" y="212" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#bfdbfe">BGR · uint8 · H×W×3</text>
+  <!-- 4 Branches -->
+  <path d="M 486 196 C 530 196, 520 56, 560 56 L 732 56" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v1-arr)"/>
+  <path d="M 486 196 C 530 196, 520 149, 560 149 L 732 149" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v1-arr)"/>
+  <path d="M 486 196 C 530 196, 520 242, 560 242 L 732 242" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v1-arr)"/>
+  <path d="M 486 196 C 530 196, 520 335, 560 335 L 732 335" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v1-arr)"/>
+  <!-- Edge Pills -->
+  <rect x="572" y="39" width="136" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="640" y="56" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">시각화·출력</text>
+  <rect x="572" y="132" width="136" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="640" y="149" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">형태 · 밝기</text>
+  <rect x="572" y="225" width="136" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="640" y="242" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">색상 분리</text>
+  <rect x="572" y="318" width="136" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="640" y="335" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">조명 보정</text>
+  <!-- Targets -->
+  <rect x="740" y="20" width="320" height="72" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="900" y="45" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#eff6ff">RGB 변환 (3채널)</text>
+  <text x="900" y="72" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#bfdbfe">Matplotlib · PyTorch 표준</text>
+
+  <rect x="740" y="113" width="320" height="72" rx="14" fill="#172240" stroke="#94a3b8" stroke-width="2.2"/>
+  <text x="900" y="138" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#f8fafc">Grayscale (H × W)</text>
+  <text x="900" y="165" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#cbd5e1">엣지 · 이진화 · 연산 1/3</text>
+
+  <rect x="740" y="206" width="320" height="72" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="900" y="231" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#fef3c7">HSV (H / S / V)</text>
+  <text x="900" y="258" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fde68a">H: 0~179 컬러 부품 마스킹</text>
+
+  <rect x="740" y="299" width="320" height="72" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+  <text x="900" y="324" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#ecfdf5">CIE-LAB (L / a / b)</text>
+  <text x="900" y="351" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">L채널 CLAHE 명도 보정</text>
+</svg></div>
     </section>
     <section class="card">
       <h2>핵심 비교표</h2>
@@ -60,19 +95,5 @@
       <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L1_intro/01_read_write_shape.ipynb" target="_blank" rel="noopener noreferrer">📓 01 입출력 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L1_intro/02_rgb_bgr_gray.ipynb" target="_blank" rel="noopener noreferrer">📓 02 BGR/RGB (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L1_intro/03_hsv_lab_conversion.ipynb" target="_blank" rel="noopener noreferrer">📓 03 HSV/LAB (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L2_practice/hsv_color_masking_cli.py" target="_blank" rel="noopener noreferrer">🛠️ HSV 마스킹 CLI ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch01_image_color/L2_practice/batch_color_converter.py" target="_blank" rel="noopener noreferrer">🛠️ 배치 색공간 변환 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch01_image_color.md" target="_blank" rel="noopener noreferrer">📖 Ch.01 교안 ↗</a></div>
     </section>
   </main>
-  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
-    const renderWhenVisible = () => {
-      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
-        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
-        return true;
-      }
-      return false;
-    };
-    if (!renderWhenVisible()) {
-      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
-    }
-  </script>
 </body>
 </html>

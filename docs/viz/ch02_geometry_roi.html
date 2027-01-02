@@ -21,8 +21,8 @@
     .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
     .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
     .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
-    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
-    .diag svg { max-width: 100%; height: auto; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
     .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
@@ -41,12 +41,44 @@
     <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">축소 보간법</div><div class="k-val">INTER_AREA</div><div class="k-sub">계단 현상(Moire) 최소화</div></div><div class="kpi"><div class="k-label">확대 보간법</div><div class="k-val">INTER_CUBIC</div><div class="k-sub">선명한 경계 유지</div></div><div class="kpi"><div class="k-label">Affine 변환</div><div class="k-val">3쌍 · 2×3 행렬</div><div class="k-sub">평행성 유지 (회전·이동·전단)</div></div><div class="kpi"><div class="k-label">Homography</div><div class="k-val">4쌍 · 3×3 행렬</div><div class="k-sub">기울어진 사각형 정면 보정</div></div></section>
     <section class="card">
       <h2>처리 흐름 다이어그램</h2>
-      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
-  A[&quot;기울어진 계기판 / 부품&quot;] --&gt; B{&quot;변환 목적&quot;}
-  B --&gt;|&quot;모델 입력 크기 맞춤&quot;| C[&quot;Letterbox (비율 유지 패딩)&quot;]
-  B --&gt;|&quot;평행 이동·회전·전단&quot;| D[&quot;3점 Affine (2x3)&quot;]
-  B --&gt;|&quot;원근 왜곡 제거&quot;| E[&quot;4점 Homography (3x3)&quot;]
-  E --&gt; F[&quot;정면 사각형 ROI 추출&quot;]</pre></div>
+      <div class="diag"><svg viewBox="0 0 1080 326" role="img" aria-label="Ch.02 기하 변환 3분기 처리 흐름 다이어그램">
+  <defs><marker id="v2-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+  <!-- Source -->
+  <rect x="20" y="114" width="218" height="98" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+  <text x="129" y="149" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#f8fafc">기울어진 계기판 / 부품</text>
+  <text x="129" y="180" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#cbd5e1">원본 비율 · 원근 왜곡</text>
+  <!-- 3 Branches -->
+  <path d="M 240 163 C 280 163, 272 62, 312 62 L 484 62" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v2-arr)"/>
+  <path d="M 240 163 L 484 163" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v2-arr)"/>
+  <path d="M 240 163 C 280 163, 272 264, 312 264 L 484 264" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v2-arr)"/>
+  <!-- Edge Pills -->
+  <rect x="318" y="45" width="150" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="393" y="62" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">입력 크기 맞춤</text>
+  <rect x="318" y="146" width="150" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="393" y="163" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">회전 · 이동 · 전단</text>
+  <rect x="318" y="247" width="150" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="393" y="264" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">원근 왜곡 제거</text>
+  <!-- Middle Nodes -->
+  <rect x="492" y="24" width="290" height="76" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="637" y="50" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#eff6ff">Letterbox 리사이즈</text>
+  <text x="637" y="78" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#bfdbfe">비율 유지 + 패딩 여백</text>
+
+  <rect x="492" y="125" width="290" height="76" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+  <text x="637" y="151" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#f5f3ff">3점 Affine (2 × 3)</text>
+  <text x="637" y="179" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ddd6fe">평행선 유지 변환</text>
+
+  <rect x="492" y="226" width="290" height="76" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="637" y="252" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#fef3c7">4점 Homography (3 × 3)</text>
+  <text x="637" y="280" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fde68a">TL → TR → BR → BL 순서</text>
+  <!-- Merge to Output -->
+  <path d="M 784 62 C 820 62, 814 163, 844 163" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <path d="M 784 163 L 844 163" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <path d="M 784 264 C 820 264, 814 163, 844 163" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <line x1="844" y1="163" x2="862" y2="163" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v2-arr)"/>
+  <rect x="870" y="114" width="190" height="98" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+  <text x="965" y="149" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#ecfdf5">정면 정규화 ROI</text>
+  <text x="965" y="180" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">모델 입력 · OCR ready</text>
+</svg></div>
     </section>
     <section class="card">
       <h2>핵심 비교표</h2>
@@ -59,19 +91,5 @@
       <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch02_geometry_roi/L1_intro/01_resize_crop_flip.ipynb" target="_blank" rel="noopener noreferrer">📓 01 Resize/Flip (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch02_geometry_roi/L1_intro/02_affine_transform.ipynb" target="_blank" rel="noopener noreferrer">📓 02 Affine (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch02_geometry_roi/L1_intro/03_perspective_homography.ipynb" target="_blank" rel="noopener noreferrer">📓 03 Homography (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch02_geometry_roi/L2_practice/gauge_perspective_rectifier.py" target="_blank" rel="noopener noreferrer">🛠️ 계기판 정면 보정 ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch02_geometry_roi/L2_practice/roi_batch_cropper.py" target="_blank" rel="noopener noreferrer">🛠️ ROI 배치 크롭 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch02_geometry_roi.md" target="_blank" rel="noopener noreferrer">📖 Ch.02 교안 ↗</a></div>
     </section>
   </main>
-  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
-    const renderWhenVisible = () => {
-      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
-        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
-        return true;
-      }
-      return false;
-    };
-    if (!renderWhenVisible()) {
-      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
-    }
-  </script>
 </body>
 </html>

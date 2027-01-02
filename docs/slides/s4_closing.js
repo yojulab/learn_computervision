@@ -1,5 +1,5 @@
 (function () {
-  const { title, card, abbr, codeLinkPill, mermaidCard } = UI;
+  const { title, card, abbr, codeLinkPill, diagramCard } = UI;
 
   DECK.slide({
     id: 'closing-decision-matrix',
@@ -51,18 +51,20 @@
       const T = title(el, 'CLOSING · NEXT LEARNING ROADMAP', '깨끗한 데이터를 만들었으니, 이제 <span class="hl">모델링·탐지·서빙</span>으로', { y: 48 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const diag = mermaidCard(el, {
-        x: 100, y: 205, w: 1720, h: 245, pad: 20,
+      const diag = diagramCard(el, {
+        x: 100, y: 202, w: 1720, h: 268, pad: 20,
         title: 'Part 2 AI 비전 시리즈 전체 로드맵',
-        diagram: `flowchart LR
-  B2["Book 2 (현재 완주)\n이미지 전처리 · OpenCV"] --> B1["Book 1\n딥러닝 기초 · CNN · Grad-CAM"]
-  B1 --> B3["Book 3\n전이학습 · YOLO · 트래킹"]
-  B3 --> B4["Book 4\n양자화 · ONNX · FastAPI 서빙"]`,
-        boxH: 168,
+        svg: UI.chainSvg([
+          { badge: '현재 완주', title: 'Book 2 · 전처리', sub: 'OpenCV · EDA · 증강', tone: 'green' },
+          { badge: 'NEXT 1', title: 'Book 1 · 딥러닝 기초', sub: 'CNN · MNIST · Grad-CAM', tone: 'blue' },
+          { badge: 'NEXT 2', title: 'Book 3 · 탐지·트래킹', sub: '전이학습 · YOLO · ByteTrack', tone: 'violet' },
+          { badge: 'NEXT 3', title: 'Book 4 · 경량화·서빙', sub: '양자화 · ONNX · FastAPI', tone: 'amber' },
+        ], { dark: true, boxH: 118, gap: 62 }),
+        boxH: 188,
       });
       A(diag, 'up', 0.08, { dur: 0.4 });
 
-      const tblCard = card(el, { x: 100, y: 470, w: 1720, h: 430, pad: 24 });
+      const tblCard = card(el, { x: 100, y: 492, w: 1720, h: 408, pad: 24 });
       tblCard.innerHTML = `<div class="table-wrapper" tabindex="0" role="region" aria-label="다음 학습 저장소 로드맵 표">
         <table class="tbl">
           <thead>

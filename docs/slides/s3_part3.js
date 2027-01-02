@@ -1,5 +1,5 @@
 (function () {
-  const { title, card, abbr, mermaidCard, partDividerSlide, vizLayout, codeNavSlide } = UI;
+  const { title, card, abbr, diagramCard, partDividerSlide, vizLayout, codeNavSlide } = UI;
 
   // Part 3 Divider
   DECK.slide({
@@ -18,12 +18,14 @@
         badgeBg: 'rgba(124,92,255,.24)',
         badgeFg: '#D8CEFF',
         diagramTitle: 'Part 3 처리 흐름',
-        diagram: `flowchart TD
-  A["VOC XML / COCO JSON / YOLO TXT"] --> B["Ch.05 통합 포맷 변환 & data.yaml"]
-  B --> C["4대 결함 EDA (불균형·누락·초소형·이탈)"]
-  C --> D["Ch.06 Albumentations 동기화 증강"]
-  D --> E["ImageNet 정규화 · NCHW 텐서"]
-  E --> F["시드 재현성 감사 & 학습 투입"]`,
+        steps: [
+          { badge: '01', title: '3대 라벨 입력', sub: 'VOC · COCO · YOLO', tone: 'slate' },
+          { badge: '02', title: 'Ch.05 포맷 통합', sub: '변환 + data.yaml', tone: 'blue' },
+          { badge: '03', title: '4대 결함 EDA', sub: '불균형·누락·이탈 점검', tone: 'red' },
+          { badge: '04', title: 'Ch.06 동기화 증강', sub: 'Albumentations + BBox', tone: 'violet' },
+          { badge: '05', title: '정규화 · 텐서 변환', sub: 'ImageNet · NCHW', tone: 'amber' },
+          { badge: '06', title: '시드 재현성 감사', sub: 'SHA-256 · 학습 투입', tone: 'green' },
+        ],
         tableTitle: 'Part 3 포함 챕터',
         rows: [
           ['Ch.05', '데이터셋 포맷과 EDA', 'VOC/COCO/YOLO 좌표 변환 및 4대 라벨 결함 진단', 'chapters/ch05_dataset_format_eda'],
@@ -78,18 +80,18 @@
 
           <!-- Format cards -->
           <rect x="680" y="25" width="890" height="125" rx="16" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
-          <text x="715" y="65" font-size="22" font-weight="800" fill="#B91C1C">1. Pascal VOC (XML · 이미지당 1파일)</text>
-          <text x="715" y="102" font-size="18" font-family="JetBrains Mono" fill="#7F1D1D">xmin=160, ymin=120, xmax=360, ymax=300  (절대 픽셀 두 모서리)</text>
+          <text x="715" y="65" font-size="21" font-weight="800" fill="#B91C1C">1. Pascal VOC (XML · 이미지당 1파일)</text>
+          <text x="715" y="102" font-size="16.5" font-family="JetBrains Mono" fill="#7F1D1D">xmin=160, ymin=120, xmax=360, ymax=300  (절대 픽셀 두 모서리)</text>
           <text x="715" y="130" font-size="15" fill="#991B1B">장점: 사람이 읽기 쉬움 · 단점: 이미지가 많아지면 XML 파일 관리가 번거로움</text>
 
           <rect x="680" y="172" width="890" height="125" rx="16" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/>
-          <text x="715" y="212" font-size="22" font-weight="800" fill="#1D4ED8">2. COCO (JSON · 전체 데이터셋 통합 1파일)</text>
-          <text x="715" y="249" font-size="18" font-family="JetBrains Mono" fill="#1E3A8A">bbox = [160, 120, 200, 180]  (좌상단 x, y + 너비 w, 높이 h)</text>
+          <text x="715" y="212" font-size="21" font-weight="800" fill="#1D4ED8">2. COCO (JSON · 전체 데이터셋 통합 1파일)</text>
+          <text x="715" y="249" font-size="16.5" font-family="JetBrains Mono" fill="#1E3A8A">bbox = [160, 120, 200, 180]  (좌상단 x, y + 너비 w, 높이 h)</text>
           <text x="715" y="277" font-size="15" fill="#1E40AF">장점: 학계·산업 표준 (images / annotations / categories 3단 구조)</text>
 
           <rect x="680" y="319" width="890" height="125" rx="16" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="2"/>
-          <text x="715" y="359" font-size="22" font-weight="800" fill="#065F46">3. YOLO (TXT · 이미지당 1파일 + data.yaml)</text>
-          <text x="715" y="396" font-size="18" font-family="JetBrains Mono" fill="#064E3B">class=0  cx=0.406  cy=0.438  w=0.313  h=0.375  (0~1 정규화!)</text>
+          <text x="715" y="359" font-size="21" font-weight="800" fill="#065F46">3. YOLO (TXT · 이미지당 1파일 + data.yaml)</text>
+          <text x="715" y="396" font-size="16.5" font-family="JetBrains Mono" fill="#064E3B">class=0  cx=0.406  cy=0.438  w=0.313  h=0.375  (0~1 정규화!)</text>
           <text x="715" y="424" font-size="15" fill="#047857">장점: 이미지 크기를 바꿔도 비율 좌표가 그대로 유지되어 학습에 즉시 사용</text>
         </svg>
       </div>`;
@@ -186,8 +188,13 @@
       codeNavSlide(el, A, {
         kicker: 'PART 3 · CH.05 CODE & NOTEBOOKS',
         heading: 'Ch.05 <span class="hv">코드 &amp; 노트북</span> 바로가기',
-        flowDiagram: `flowchart LR
-  S1["01 VOC XML"] --> S2["02 COCO JSON"] --> S3["03 YOLO TXT"] --> P1["L2 COCO->YOLO CLI"] --> P2["L2 EDA 검증기"]`,
+        flowSteps: [
+          { badge: 'L1', title: '01 VOC XML', tone: 'blue' },
+          { badge: 'L1', title: '02 COCO JSON', tone: 'blue' },
+          { badge: 'L1', title: '03 YOLO TXT', tone: 'blue' },
+          { badge: 'L2', title: 'COCO → YOLO CLI', tone: 'green' },
+          { badge: 'L2', title: 'EDA 자동 검증기', tone: 'green' },
+        ],
         docPath: 'docs/ch05_dataset_format_eda.md',
         readmePath: 'chapters/ch05_dataset_format_eda/README.md',
         vizHref: 'viz/ch05_dataset_format_eda.html',
@@ -217,19 +224,21 @@
       const T = title(el, 'PART 3 · CH.06 AUGMENTATION PIPELINE', '박스가 밀리지 않는 <span class="hv">동기화 증강</span> &amp; 텐서 변환', { y: 48 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const d1 = mermaidCard(el, {
-        x: 100, y: 205, w: 1720, h: 255, pad: 22,
+      const d1 = diagramCard(el, {
+        x: 100, y: 202, w: 1720, h: 268, pad: 22,
         title: '1. OpenCV 이미지 → PyTorch 입력 텐서 변환 4단계',
-        diagram: `flowchart LR
-  A["OpenCV 원본\n(H, W, 3) BGR · uint8"] --> B["BGR → RGB\n색 채널 정렬"]
-  B --> C["Min-Max [0, 1]\n÷ 255.0 (float32)"]
-  C --> D["ImageNet 표준화\n(x - mean) / std"]
-  D --> E["축 변환 & 배치\n(1, 3, H, W) NCHW"]`,
-        boxH: 170,
+        svg: UI.chainSvg([
+          { badge: 'INPUT', title: 'OpenCV 원본', sub: '(H, W, 3) BGR · uint8', tone: 'slate' },
+          { badge: 'STEP 1', title: 'BGR → RGB', sub: '색 채널 순서 정렬', tone: 'blue' },
+          { badge: 'STEP 2', title: 'Min-Max [0, 1]', sub: '÷ 255.0 (float32)', tone: 'teal' },
+          { badge: 'STEP 3', title: 'ImageNet 표준화', sub: '(x - mean) / std', tone: 'amber' },
+          { badge: 'OUTPUT', title: '축 변환 · 배치', sub: '(1, 3, H, W) NCHW', tone: 'green' },
+        ], { boxH: 114, gap: 50 }),
+        boxH: 184,
       });
       A(d1, 'up', 0.08, { dur: 0.4 });
 
-      const svgCard = card(el, { x: 100, y: 485, w: 1720, h: 350, pad: 22 });
+      const svgCard = card(el, { x: 100, y: 492, w: 1720, h: 344, pad: 22 });
       svgCard.innerHTML = `<div class="h4" style="margin-bottom:8px">2. 이미지와 BBox 동기화 증강 (Albumentations)</div>
         <div class="svg-diagram-wrap" style="height:265px">
           <svg viewBox="0 0 1560 230" role="img" aria-label="기하 증강 시 BBox 미동기화 실패 vs Albumentations 동기화 성공 비교 도식">
@@ -338,8 +347,13 @@
       codeNavSlide(el, A, {
         kicker: 'PART 3 · CH.06 CODE & NOTEBOOKS',
         heading: 'Ch.06 <span class="hv">코드 &amp; 노트북</span> 바로가기',
-        flowDiagram: `flowchart LR
-  S1["01 정규화·텐서"] --> S2["02 Albumentations"] --> P1["L2 BBox 동기화"] --> P2["L2 E2E 실행기"] --> A1["L3 결정론적 감사"]`,
+        flowSteps: [
+          { badge: 'L1', title: '01 정규화·텐서', tone: 'blue' },
+          { badge: 'L1', title: '02 Albumentations', tone: 'blue' },
+          { badge: 'L2', title: 'BBox 동기화 증강', tone: 'green' },
+          { badge: 'L2', title: 'E2E 전처리 실행기', tone: 'green' },
+          { badge: 'L3', title: '결정론적 감사', tone: 'violet' },
+        ],
         docPath: 'docs/ch06_augmentation_pipeline.md',
         readmePath: 'chapters/ch06_augmentation_pipeline/README.md',
         vizHref: 'viz/ch06_augmentation_pipeline.html',

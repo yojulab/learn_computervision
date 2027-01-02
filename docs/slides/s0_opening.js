@@ -1,6 +1,6 @@
 (function () {
   const { h } = DECK;
-  const { title, card, chip, abbr, codeLinkPill, mermaidCard } = UI;
+  const { title, card, chip, abbr, codeLinkPill, diagramCard } = UI;
 
   DECK.slide({
     id: 'cover',
@@ -68,19 +68,21 @@
       const T = title(el, 'SYSTEM OVERVIEW · END-TO-END PIPELINE', '원본 이미지가 <span class="hb">AI 학습 텐서</span>가 되기까지 (3 Parts)', { y: 48 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const diag = mermaidCard(el, {
-        x: 100, y: 205, w: 1720, h: 255, pad: 20,
+      const diag = diagramCard(el, {
+        x: 100, y: 202, w: 1720, h: 276, pad: 20,
         title: 'Part 1 → Part 2 → Part 3 데이터 변환 흐름',
-        diagram: `flowchart LR
-  IN["원본 사진 / CCTV 영상"] --> P1["Part 1 (Ch.01~02)\n색공간·기하 정규화"]
-  P1 --> P2["Part 2 (Ch.03~04)\n명암·노이즈·엣지·ROI"]
-  P2 --> P3["Part 3 (Ch.05~06)\n라벨 EDA·동기화 증강"]
-  P3 --> OUT["학습용 float32 텐서\n(B, 3, H, W) + 검증 라벨"]`,
-        boxH: 175,
+        svg: UI.chainSvg([
+          { badge: 'INPUT', title: '원본 사진 · CCTV', sub: 'JPG / PNG / MP4', tone: 'slate' },
+          { badge: 'PART 1', title: '색공간·기하 정규화', sub: 'Ch.01 ~ Ch.02', tone: 'blue' },
+          { badge: 'PART 2', title: '명암·노이즈·엣지·ROI', sub: 'Ch.03 ~ Ch.04', tone: 'amber' },
+          { badge: 'PART 3', title: '라벨 EDA·동기화 증강', sub: 'Ch.05 ~ Ch.06', tone: 'violet' },
+          { badge: 'OUTPUT', title: '학습용 float32 텐서', sub: '(B, 3, H, W) + 검증 라벨', tone: 'green' },
+        ], { boxH: 118, gap: 50 }),
+        boxH: 196,
       });
       A(diag, 'up', 0.08, { dur: 0.4 });
 
-      const tblCard = card(el, { x: 100, y: 480, w: 1720, h: 420, pad: 24 });
+      const tblCard = card(el, { x: 100, y: 498, w: 1720, h: 402, pad: 24 });
       tblCard.innerHTML = `<div class="table-wrapper" tabindex="0" role="region" aria-label="파트별 입출력 데이터 변화 표">
         <table class="tbl">
           <thead>

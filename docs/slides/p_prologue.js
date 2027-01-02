@@ -1,6 +1,6 @@
 (function () {
   const { h } = DECK;
-  const { title, card, chip, abbr, codeLinkPill, mermaidCard } = UI;
+  const { title, card, chip, abbr, codeLinkPill, diagramCard } = UI;
 
   const REPO_URL = 'https://github.com/yojulab/learn_cv_preprocessing';
 
@@ -106,17 +106,19 @@
       const T = title(el, 'PROLOGUE · 4 SAFETY RULES', '초급자가 꼭 지키는 <span class="hl">영상 전처리 4대 안전 원칙</span>', { y: 48 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const diag = mermaidCard(el, {
-        x: 100, y: 205, w: 1720, h: 200, pad: 18,
-        diagram: `flowchart LR
-  R1["1. BGR -> RGB 확인"] --> R2["2. Headless 파일 저장"]
-  R2 --> R3["3. 원본 보존 & 그리드 비교"]
-  R3 --> R4["4. 이미지-BBox 동기화"]`,
-        boxH: 162,
+      const diag = diagramCard(el, {
+        x: 100, y: 202, w: 1720, h: 230, pad: 18,
+        svg: UI.chainSvg([
+          { badge: '원칙 1', title: 'BGR → RGB 확인', sub: '시각화·모델 입력 전 필수', tone: 'blue' },
+          { badge: '원칙 2', title: 'Headless 파일 저장', sub: 'imshow 없이 PNG 출력', tone: 'green' },
+          { badge: '원칙 3', title: '원본 보존 · 그리드 비교', sub: 'samples/ · output/ 분리', tone: 'amber' },
+          { badge: '원칙 4', title: '이미지–BBox 동기화', sub: 'Albumentations 동시 변환', tone: 'violet' },
+        ], { boxH: 112, gap: 60 }),
+        boxH: 192,
       });
       A(diag, 'up', 0.08, { dur: 0.4 });
 
-      const tblCard = card(el, { x: 100, y: 425, w: 1720, h: 475, pad: 24 });
+      const tblCard = card(el, { x: 100, y: 452, w: 1720, h: 448, pad: 24 });
       tblCard.innerHTML = `<div class="table-wrapper" tabindex="0" role="region" aria-label="영상 전처리 4대 안전 원칙 비교표">
         <table class="tbl">
           <thead>
@@ -147,22 +149,30 @@
       const T = title(el, 'PROLOGUE · SELF-CONTAINED SAMPLES', '외부 파일 없이 즉시 실행되는 <span class="hb">합성 샘플 데이터셋</span>', { y: 48 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const left = mermaidCard(el, {
-        x: 100, y: 208, w: 690, h: 615, pad: 22,
+      const left = diagramCard(el, {
+        x: 100, y: 206, w: 760, h: 618, pad: 22,
         title: '샘플 자동 생성 흐름',
         badge: 'CPU 1초',
         badgeBg: '#D5F2E6',
         badgeFg: '#0B8A5F',
-        diagram: `flowchart TD
-  G["data/generate_samples.py"] --> I["부품 외관 & 배치 이미지"]
-  G --> P["기울어진 계기판 + 4꼭짓점 JSON"]
-  G --> V["3초 컨베이어 동영상 (.mp4)"]
-  G --> A["VOC XML / COCO JSON / YOLO TXT"]`,
-        boxH: 505,
+        svg: UI.branchSvg({
+          source: { title: 'generate_samples.py', sub: '외부 다운로드 0건', tone: 'slate' },
+          rowH: 98,
+          rowGap: 24,
+          curveW: 54,
+          branches: [
+            { title: '부품 외관 & 배치 이미지', sub: 'part_lowlight · batch_parts', tone: 'blue' },
+            { title: '기울어진 계기판 + JSON', sub: '4꼭짓점 · ROI 좌표 목록', tone: 'amber' },
+            { title: '3초 컨베이어 동영상', sub: 'conveyor_3s.mp4 (15fps)', tone: 'teal' },
+            { title: '3대 라벨 포맷 샘플', sub: 'VOC XML · COCO · YOLO', tone: 'violet' },
+          ],
+          ariaLabel: 'generate_samples.py 자동 생성 분기 다이어그램',
+        }),
+        boxH: 520,
       });
       A(left, 'up', 0.1, { dur: 0.42 });
 
-      const right = card(el, { x: 820, y: 208, w: 1000, h: 615, pad: 24 });
+      const right = card(el, { x: 886, y: 206, w: 934, h: 618, pad: 24 });
       right.innerHTML = `
         <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
           <div class="h4">생성 산출물 (` + '<code>data/samples/</code>' + `)</div>

@@ -1,5 +1,5 @@
 (function () {
-  const { title, card, abbr, mermaidCard, partDividerSlide, vizLayout, codeNavSlide } = UI;
+  const { title, card, abbr, diagramCard, partDividerSlide, vizLayout, codeNavSlide } = UI;
 
   // Part 1 Divider
   DECK.slide({
@@ -18,12 +18,14 @@
         badgeBg: 'rgba(47,107,255,.22)',
         badgeFg: '#9DBBFF',
         diagramTitle: 'Part 1 처리 흐름',
-        diagram: `flowchart TD
-  A["원본 파일 (JPG/PNG)"] --> B["Ch.01 숫자 격자 (H x W x C)"]
-  B --> C["BGR / RGB / Gray / HSV / LAB"]
-  C --> D["Ch.02 크기 정규화 (Letterbox)"]
-  D --> E["3점 Affine / 4점 Homography"]
-  E --> F["정면 정규화된 ROI 이미지"]`,
+        steps: [
+          { badge: '01', title: '원본 파일 로드', sub: 'JPG / PNG 입력', tone: 'slate' },
+          { badge: '02', title: 'Ch.01 숫자 격자', sub: 'H × W × C 배열', tone: 'blue' },
+          { badge: '03', title: '색공간 변환', sub: 'BGR · RGB · HSV · LAB', tone: 'teal' },
+          { badge: '04', title: 'Ch.02 크기 정규화', sub: '비율 유지 Letterbox', tone: 'amber' },
+          { badge: '05', title: '기하 · 원근 보정', sub: '3점 Affine / 4점 H', tone: 'violet' },
+          { badge: '06', title: '정면 ROI 출력', sub: '후속 모델 입력 준비', tone: 'green' },
+        ],
         tableTitle: 'Part 1 포함 챕터',
         rows: [
           ['Ch.01', '영상 구조와 색공간', 'OpenCV BGR 순서, HSV 색상 분리, LAB 명도 분리', 'chapters/ch01_image_color'],
@@ -90,8 +92,8 @@
             <rect x="592" y="276" width="96" height="58" rx="10" fill="#16A34A"/><text x="640" y="312" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">G</text>
             <rect x="699" y="276" width="96" height="58" rx="10" fill="#2563EB"/><text x="747" y="312" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">B</text>
 
-            <rect x="478" y="356" width="324" height="44" rx="10" fill="#FEF2F2" stroke="#FCA5A5"/>
-            <text x="640" y="384" text-anchor="middle" font-size="14" font-weight="700" fill="#B91C1C">미변환 시 빨간 부품이 파랗게 표시됨!</text>
+            <rect x="462" y="354" width="356" height="48" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.6"/>
+            <text x="640" y="378" dy="0.35em" text-anchor="middle" font-size="14.5" font-weight="700" fill="#B91C1C">미변환 시 빨간 부품이 파랗게 표시됨!</text>
           </svg>
         </div>`;
       A(svgCard, 'up', 0.1, { dur: 0.42 });
@@ -128,37 +130,53 @@
       const T = title(el, 'PART 1 · CH.01 COLOR SPACE COMPARISON', '상황에 맞게 고르는 <span class="hl">색공간 4종 완벽 비교</span>', { y: 46 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const diag = mermaidCard(el, {
-        x: 100, y: 196, w: 1720, h: 195, pad: 16,
-        diagram: `flowchart LR
-  Q{"무엇을 해결하고 싶나요?"} -->|"사람 눈으로 출력"| C1["RGB"]
-  Q -->|"엣지·이진화·빠른 연산"| C2["Grayscale (1채널)"]
-  Q -->|"조명 바뀌어도 특정 색 찾기"| C3["HSV (H 채널만 분리)"]
-  Q -->|"그림자·반사 명도만 보정"| C4["CIE-LAB (L 채널만 분리)"]`,
-        boxH: 158,
+      const diag = diagramCard(el, {
+        x: 100, y: 196, w: 780, h: 690, pad: 22,
+        title: '목적별 색공간 선택 분기',
+        badge: '1 → 4 분기',
+        badgeBg: '#DCE6FF',
+        badgeFg: '#1E4FD0',
+        svg: UI.branchSvg({
+          source: { title: '무엇을 해결할까요?', sub: '입력 BGR 영상', tone: 'slate' },
+          rowH: 102,
+          rowGap: 24,
+          curveW: 52,
+          branches: [
+            { edge: '사람 눈으로 출력', title: 'RGB (표준 3채널)', sub: 'Matplotlib · 딥러닝 입력', tone: 'blue' },
+            { edge: '엣지 · 빠른 연산', title: 'Grayscale (1채널)', sub: '밝기만 사용 · 연산 1/3', tone: 'slate' },
+            { edge: '특정 색 부품 분리', title: 'HSV (H 채널 분리)', sub: '조명 바뀌어도 색상 유지', tone: 'amber' },
+            { edge: '밝기·대비만 보정', title: 'CIE-LAB (L 채널)', sub: '색 왜곡 없는 CLAHE', tone: 'green' },
+          ],
+          ariaLabel: '목적별 색공간 선택 4분기 다이어그램',
+        }),
+        boxH: 595,
       });
-      A(diag, 'up', 0.08, { dur: 0.38 });
+      A(diag, 'up', 0.08, { dur: 0.4 });
 
-      const tblCard = card(el, { x: 100, y: 412, w: 1720, h: 490, pad: 24 });
-      tblCard.innerHTML = `<div class="table-wrapper" tabindex="0" role="region" aria-label="색공간 4종 비교표">
-        <table class="tbl">
-          <thead>
-            <tr>
-              <th scope="col" style="width:180px">색공간</th>
-              <th scope="col" style="width:270px">채널 의미</th>
-              <th scope="col" style="width:230px">OpenCV 값 범위</th>
-              <th scope="col" style="width:200px">조명 변화 내성</th>
-              <th scope="col">추천 실무 활용</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">BGR / RGB</th><td>파랑 · 초록 · 빨강</td><td>각 <code>0 ~ 255</code></td><td>낮음 (밝기 혼합)</td><td>파일 입출력, 시각화, 딥러닝 기본 입력</td></tr>
-            <tr><th scope="row">Grayscale</th><td>단일 밝기(휘도)</td><td><code>0 ~ 255</code></td><td>보통</td><td>엣지 검출, 이진화, 연산량 1/3 축소</td></tr>
-            <tr><th scope="row">HSV</th><td>색상(H)·채도(S)·명도(V)</td><td>H: <code>0~179</code>, S/V: <code>0~255</code></td><td><b>높음</b> (H 독립)</td><td>저조도·반사 공정 컬러 마커/부품 분리</td></tr>
-            <tr><th scope="row">CIE-LAB</th><td>명도(L)·색차(a, b)</td><td>각 <code>0 ~ 255</code></td><td><b>매우 높음</b> (L 독립)</td><td>색 왜곡 없는 CLAHE 대비 보정 (Ch.03 연계)</td></tr>
-          </tbody>
-        </table>
-      </div>`;
+      const tblCard = card(el, { x: 906, y: 196, w: 914, h: 690, pad: 24 });
+      tblCard.innerHTML = `<div class="h4" style="margin-bottom:14px">색공간 4종 핵심 규격 비교표</div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="색공간 4종 비교표">
+          <table class="tbl tbl-sm">
+            <thead>
+              <tr>
+                <th scope="col" style="width:145px">색공간</th>
+                <th scope="col" style="width:205px">채널 의미</th>
+                <th scope="col" style="width:175px">OpenCV 범위</th>
+                <th scope="col">추천 실무 활용</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">BGR / RGB</th><td>파랑 · 초록 · 빨강</td><td>각 <code>0~255</code></td><td>파일 입출력, 시각화, 딥러닝 기본 입력</td></tr>
+              <tr><th scope="row">Grayscale</th><td>단일 밝기(휘도)</td><td><code>0~255</code></td><td>엣지 검출, 이진화, 연산량 1/3 축소</td></tr>
+              <tr><th scope="row">HSV</th><td>색상(H)·채도(S)·명도(V)</td><td>H: <code>0~179</code><br>S/V: <code>0~255</code></td><td>조명 변화 공정 컬러 마커/부품 분리</td></tr>
+              <tr><th scope="row">CIE-LAB</th><td>명도(L)·색차(a, b)</td><td>각 <code>0~255</code></td><td>색 왜곡 없는 CLAHE 대비 보정 (Ch.03)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-card-grid" style="margin-top:22px">
+          <div class="mini-card"><strong>조명 변화 내성 핵심</strong><span>BGR은 밝기와 색이 섞여 취약하지만, <b>HSV(H)</b>와 <b>LAB(L)</b>은 분리되어 견고합니다.</span></div>
+          <div class="mini-card"><strong>초급자 단골 체크</strong><span>OpenCV Hue는 0~360이 아닌 <b>0~179</b>이며, 빨간색은 양 끝(0~10, 170~179)을 합쳐야 합니다.</span></div>
+        </div>`;
       A(tblCard, 'up', 0.16, { dur: 0.42 });
 
       abbr(el, [['HSV', 'Hue-Saturation-Value'], ['LAB', 'Lightness, a*(Green-Red), b*(Blue-Yellow)']]);
@@ -202,8 +220,13 @@
       codeNavSlide(el, A, {
         kicker: 'PART 1 · CH.01 CODE & NOTEBOOKS',
         heading: 'Ch.01 <span class="hb">코드 &amp; 노트북</span> 바로가기',
-        flowDiagram: `flowchart LR
-  S1["01 입출력·shape"] --> S2["02 BGR/RGB/Gray"] --> S3["03 HSV/LAB"] --> P1["L2 HSV 마스킹 CLI"] --> P2["L2 배치 변환기"]`,
+        flowSteps: [
+          { badge: 'L1', title: '01 입출력·shape', tone: 'blue' },
+          { badge: 'L1', title: '02 BGR / RGB / Gray', tone: 'blue' },
+          { badge: 'L1', title: '03 HSV / LAB', tone: 'blue' },
+          { badge: 'L2', title: 'HSV 마스킹 CLI', tone: 'green' },
+          { badge: 'L2', title: '배치 색공간 변환기', tone: 'green' },
+        ],
         docPath: 'docs/ch01_image_color.md',
         readmePath: 'chapters/ch01_image_color/README.md',
         vizHref: 'viz/ch01_image_color.html',
@@ -374,8 +397,13 @@
       codeNavSlide(el, A, {
         kicker: 'PART 1 · CH.02 CODE & NOTEBOOKS',
         heading: 'Ch.02 <span class="hb">코드 &amp; 노트북</span> 바로가기',
-        flowDiagram: `flowchart LR
-  S1["01 Resize/Crop/Flip"] --> S2["02 3점 Affine"] --> S3["03 4점 Homography"] --> P1["L2 계기판 정면 보정"] --> P2["L2 ROI Letterbox 크롭"]`,
+        flowSteps: [
+          { badge: 'L1', title: '01 Resize/Crop/Flip', tone: 'blue' },
+          { badge: 'L1', title: '02 3점 Affine', tone: 'blue' },
+          { badge: 'L1', title: '03 4점 Homography', tone: 'blue' },
+          { badge: 'L2', title: '계기판 정면 보정', tone: 'green' },
+          { badge: 'L2', title: 'ROI Letterbox 크롭', tone: 'green' },
+        ],
         docPath: 'docs/ch02_geometry_roi.md',
         readmePath: 'chapters/ch02_geometry_roi/README.md',
         vizHref: 'viz/ch02_geometry_roi.html',

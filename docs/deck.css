@@ -110,32 +110,31 @@ code, .code { font-weight: 600; background: rgba(15,27,61,.08); padding: .08em .
 
 .link-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-/* Mermaid & SVG 다이어그램 박스 */
-.mermaid-box {
+/* 다이어그램 박스 (순수 SVG 엔진 — foreignObject/클리핑 제거) */
+.mermaid-box, .diagram-box {
   width: 100%;
   background: #F8FAFC;
   border: 1.5px solid rgba(15, 27, 61, .1);
   border-radius: 16px;
-  padding: 18px 20px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: auto;
+  overflow: hidden;
 }
-.theme-night .mermaid-box, .theme-ink .mermaid-box {
+.theme-night .mermaid-box, .theme-ink .mermaid-box,
+.theme-night .diagram-box, .theme-ink .diagram-box {
   background: #0D1428;
   border-color: rgba(255,255,255,.14);
 }
-.mermaid-box pre.mermaid {
-  background: transparent;
-  border: 0;
-  margin: 0;
-  padding: 0;
+.mermaid-box svg, .diagram-box svg {
   width: 100%;
-  text-align: center;
-  font-family: var(--sans);
+  height: 100%;
+  max-height: 100%;
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
 }
-.mermaid-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
 
 .svg-diagram-wrap {
   width: 100%;
@@ -144,7 +143,7 @@ code, .code { font-weight: 600; background: rgba(15,27,61,.08); padding: .08em .
   align-items: center;
   justify-content: center;
 }
-.svg-diagram-wrap svg { width: 100%; height: 100%; max-height: 100%; display: block; }
+.svg-diagram-wrap svg { width: 100%; height: 100%; max-height: 100%; display: block; overflow: visible; }
 
 /* 터미널 텍스트 (실행 명령어 1~2줄 요약용) */
 .term { font-size: 19px; line-height: 1.55; color: #DCE3F5; white-space: pre-wrap; overflow-wrap: anywhere; }

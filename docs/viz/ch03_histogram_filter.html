@@ -21,8 +21,8 @@
     .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
     .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
     .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
-    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
-    .diag svg { max-width: 100%; height: auto; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
     .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
@@ -41,13 +41,49 @@
     <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">국소 대비 향상</div><div class="k-val">CLAHE (LAB L)</div><div class="k-sub">clipLimit=2.0, tile=8×8</div></div><div class="kpi"><div class="k-label">소금후추 노이즈</div><div class="k-val">Median Filter</div><div class="k-sub">이상치 픽셀 완전 제거</div></div><div class="kpi"><div class="k-label">경계 보존 스무딩</div><div class="k-val">Bilateral Filter</div><div class="k-sub">결함 엣지를 뭉개지 않음</div></div><div class="kpi"><div class="k-label">불균일 조명 이진화</div><div class="k-val">Adaptive Threshold</div><div class="k-sub">지역 평균 대비 흑백 분리</div></div></section>
     <section class="card">
       <h2>처리 흐름 다이어그램</h2>
-      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
-  A[&quot;저조도 + 반사 + 노이즈 이미지&quot;] --&gt; B[&quot;LAB L-채널 CLAHE&quot;]
-  B --&gt; C{&quot;노이즈 유형&quot;}
-  C --&gt;|&quot;일반 열 노이즈&quot;| D[&quot;Gaussian Blur&quot;]
-  C --&gt;|&quot;점(Salt/Pepper)&quot;| E[&quot;Median Blur&quot;]
-  C --&gt;|&quot;엣지 보존 필요&quot;| F[&quot;Bilateral Filter&quot;]
-  D &amp; E &amp; F --&gt; G[&quot;Otsu / Adaptive 이진화&quot;]</pre></div>
+      <div class="diag"><svg viewBox="0 0 1080 326" role="img" aria-label="Ch.03 CLAHE 및 노이즈 필터 3분기 후 이진화 흐름 다이어그램">
+  <defs><marker id="v3-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+  <!-- Source -->
+  <rect x="18" y="114" width="184" height="98" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+  <text x="110" y="149" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#f8fafc">저조도 · 반사 영상</text>
+  <text x="110" y="180" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#cbd5e1">불균일 조명 + 잡음</text>
+  <line x1="204" y1="163" x2="236" y2="163" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v3-arr)"/>
+  <!-- CLAHE -->
+  <rect x="244" y="114" width="194" height="98" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="341" y="149" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#fef3c7">LAB L-채널 CLAHE</text>
+  <text x="341" y="180" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fde68a">국소 대비 보정</text>
+  <!-- 3 Filter Branches -->
+  <path d="M 440 163 C 470 163, 464 62, 496 62 L 584 62" fill="none" stroke="#94a3b8" stroke-width="2.2" marker-end="url(#v3-arr)"/>
+  <path d="M 440 163 L 584 163" fill="none" stroke="#94a3b8" stroke-width="2.2" marker-end="url(#v3-arr)"/>
+  <path d="M 440 163 C 470 163, 464 264, 496 264 L 584 264" fill="none" stroke="#94a3b8" stroke-width="2.2" marker-end="url(#v3-arr)"/>
+  <!-- Edge Pills -->
+  <rect x="466" y="45" width="104" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+  <text x="518" y="62" dy="0.35em" text-anchor="middle" font-size="13" font-weight="700" fill="#e2e8f0">열 노이즈</text>
+  <rect x="466" y="146" width="104" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+  <text x="518" y="163" dy="0.35em" text-anchor="middle" font-size="13" font-weight="700" fill="#e2e8f0">점 잡음</text>
+  <rect x="466" y="247" width="104" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+  <text x="518" y="264" dy="0.35em" text-anchor="middle" font-size="13" font-weight="700" fill="#e2e8f0">엣지 보존</text>
+  <!-- Filter Boxes -->
+  <rect x="592" y="24" width="222" height="76" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="703" y="50" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#eff6ff">Gaussian Blur</text>
+  <text x="703" y="78" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#bfdbfe">빠른 일반 스무딩</text>
+
+  <rect x="592" y="125" width="222" height="76" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+  <text x="703" y="151" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#f5f3ff">Median Blur</text>
+  <text x="703" y="179" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ddd6fe">소금후추 완벽 제거</text>
+
+  <rect x="592" y="226" width="222" height="76" rx="14" fill="#10343a" stroke="#2dd4bf" stroke-width="2.2"/>
+  <text x="703" y="252" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#f0fdfa">Bilateral Filter</text>
+  <text x="703" y="280" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#99f6e4">결함 경계선 유지</text>
+  <!-- Merge to Threshold -->
+  <path d="M 816 62 C 844 62, 838 163, 860 163" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <path d="M 816 163 L 860 163" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <path d="M 816 264 C 844 264, 838 163, 860 163" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+  <line x1="860" y1="163" x2="872" y2="163" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v3-arr)"/>
+  <rect x="880" y="114" width="182" height="98" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+  <text x="971" y="149" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#ecfdf5">Otsu / Adaptive</text>
+  <text x="971" y="180" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">전경 · 결함 이진화</text>
+</svg></div>
     </section>
     <section class="card">
       <h2>핵심 비교표</h2>
@@ -60,19 +96,5 @@
       <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L1_intro/01_brightness_histogram.ipynb" target="_blank" rel="noopener noreferrer">📓 01 히스토그램 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L1_intro/02_he_clahe.ipynb" target="_blank" rel="noopener noreferrer">📓 02 HE vs CLAHE (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L1_intro/03_noise_filters.ipynb" target="_blank" rel="noopener noreferrer">📓 03 노이즈 필터 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L1_intro/04_thresholding_otsu.ipynb" target="_blank" rel="noopener noreferrer">📓 04 이진화/Otsu (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L2_practice/lowlight_denoiser.py" target="_blank" rel="noopener noreferrer">🛠️ 저조도 디노이저 ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch03_histogram_filter/L2_practice/threshold_benchmark.py" target="_blank" rel="noopener noreferrer">🛠️ 이진화 벤치마크 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch03_histogram_filter.md" target="_blank" rel="noopener noreferrer">📖 Ch.03 교안 ↗</a></div>
     </section>
   </main>
-  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
-    const renderWhenVisible = () => {
-      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
-        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
-        return true;
-      }
-      return false;
-    };
-    if (!renderWhenVisible()) {
-      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
-    }
-  </script>
 </body>
 </html>

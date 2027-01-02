@@ -1,5 +1,5 @@
 (function () {
-  const { title, card, abbr, mermaidCard, partDividerSlide, vizLayout, codeNavSlide } = UI;
+  const { title, card, abbr, diagramCard, partDividerSlide, vizLayout, codeNavSlide } = UI;
 
   // Part 2 Divider
   DECK.slide({
@@ -18,12 +18,14 @@
         badgeBg: 'rgba(245,165,36,.22)',
         badgeFg: '#FDE68A',
         diagramTitle: 'Part 2 처리 흐름',
-        diagram: `flowchart TD
-  A["저조도 · 노이즈 공정 이미지"] --> B["Ch.03 히스토그램 · CLAHE"]
-  B --> C["노이즈 필터 & Otsu/Adaptive 이진화"]
-  C --> D["Ch.04 Sobel/Canny · 모폴로지"]
-  D --> E["Contour 결함 후보 ROI 추출"]
-  F["CCTV / 컨베이어 MP4"] --> G["멀티스레드 프레임 큐 리더"]`,
+        steps: [
+          { badge: '01', title: '저조도 공정 영상', sub: '노이즈 · 빛 반사', tone: 'slate' },
+          { badge: '02', title: 'Ch.03 히스토그램', sub: 'LAB L-채널 CLAHE', tone: 'amber' },
+          { badge: '03', title: '필터 · 이진화', sub: 'Bilateral · Otsu/Adaptive', tone: 'blue' },
+          { badge: '04', title: 'Ch.04 엣지 · 모폴로지', sub: 'Sobel / Canny / 열기·닫기', tone: 'teal' },
+          { badge: '05', title: 'Contour 결함 ROI', sub: '면적 필터링 & 크롭', tone: 'green' },
+          { badge: '06', title: '멀티스레드 비디오 큐', sub: '프레임 드롭 방지', tone: 'violet' },
+        ],
         tableTitle: 'Part 2 포함 챕터',
         rows: [
           ['Ch.03', '히스토그램·필터·이진화', 'Global HE vs CLAHE, 3종 필터, Otsu/Adaptive', 'chapters/ch03_histogram_filter'],
@@ -190,8 +192,14 @@
       codeNavSlide(el, A, {
         kicker: 'PART 2 · CH.03 CODE & NOTEBOOKS',
         heading: 'Ch.03 <span class="ha">코드 &amp; 노트북</span> 바로가기',
-        flowDiagram: `flowchart LR
-  S1["01 히스토그램"] --> S2["02 HE vs CLAHE"] --> S3["03 노이즈 필터"] --> S4["04 Otsu/Adaptive"] --> P1["L2 저조도 디노이저"] --> P2["L2 이진화 벤치마크"]`,
+        flowSteps: [
+          { badge: 'L1', title: '01 히스토그램', tone: 'blue' },
+          { badge: 'L1', title: '02 HE vs CLAHE', tone: 'blue' },
+          { badge: 'L1', title: '03 노이즈 필터', tone: 'blue' },
+          { badge: 'L1', title: '04 Otsu/Adaptive', tone: 'blue' },
+          { badge: 'L2', title: '저조도 디노이저', tone: 'green' },
+          { badge: 'L2', title: '이진화 벤치마크', tone: 'green' },
+        ],
         docPath: 'docs/ch03_histogram_filter.md',
         readmePath: 'chapters/ch03_histogram_filter/README.md',
         vizHref: 'viz/ch03_histogram_filter.html',
@@ -222,33 +230,37 @@
       const T = title(el, 'PART 2 · CH.04 EDGE, CONTOUR & VIDEO', '경계선에서 <span class="ha">결함 박스(ROI)</span>와 <span class="hb">비디오 스트림</span>까지', { y: 48 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const d1 = mermaidCard(el, {
-        x: 100, y: 205, w: 1720, h: 295, pad: 22,
+      const d1 = diagramCard(el, {
+        x: 100, y: 202, w: 1720, h: 300, pad: 22,
         title: '1. 결함 후보 ROI 자동 추출 4단계',
         badge: '정지 이미지',
         badgeBg: '#FDEFD3',
         badgeFg: '#9A5B00',
-        diagram: `flowchart LR
-  A["그레이스케일 이미지"] --> B["Sobel / Canny 엣지\n(밝기 급변 경계)"]
-  B --> C["모폴로지 연산\n(열기: 잡음 제거 / 닫기: 구멍 메움)"]
-  C --> D["Contour 윤곽선 검출\n(외곽선 좌표 리스트)"]
-  D --> E["면적 필터링\n(BoundingRect 크롭 + JSON)"]`,
-        boxH: 205,
+        svg: UI.chainSvg([
+          { badge: 'INPUT', title: '그레이스케일 이미지', sub: '전처리 완료 프레임', tone: 'slate' },
+          { badge: 'STEP 1', title: 'Sobel / Canny 엣지', sub: '밝기 급변 경계 검출', tone: 'blue' },
+          { badge: 'STEP 2', title: '모폴로지 연산', sub: '열기: 잡음 / 닫기: 메움', tone: 'amber' },
+          { badge: 'STEP 3', title: 'Contour 윤곽선 검출', sub: '외곽선 좌표 리스트', tone: 'teal' },
+          { badge: 'OUTPUT', title: '면적 필터링 ROI', sub: 'BoundingRect + JSON', tone: 'green' },
+        ], { boxH: 118, gap: 48 }),
+        boxH: 214,
       });
       A(d1, 'up', 0.08, { dur: 0.4 });
 
-      const d2 = mermaidCard(el, {
-        x: 100, y: 525, w: 1720, h: 295, pad: 22,
+      const d2 = diagramCard(el, {
+        x: 100, y: 524, w: 1720, h: 300, pad: 22,
         title: '2. 프레임 드롭 방지 비디오 리더 (Producer-Consumer 패턴)',
         badge: 'L3 심화',
         badgeBg: '#E6E0FF',
         badgeFg: '#5B3FD6',
-        diagram: `flowchart LR
-  V["conveyor_3s.mp4 / CCTV"] --> PR["Producer 스레드\n(VideoCapture 읽기 전용)"]
-  PR --> Q["Bounded Queue\n(안전 버퍼: queue.Queue)"]
-  Q --> CS["Consumer 스레드\n(전처리 · 결함 검출)"]
-  CS --> OUT["프레임 드롭 최소화 결과"]`,
-        boxH: 205,
+        svg: UI.chainSvg([
+          { badge: 'SOURCE', title: 'conveyor_3s.mp4 / CCTV', sub: '실시간 입력 스트림', tone: 'slate' },
+          { badge: 'THREAD 1', title: 'Producer 스레드', sub: 'VideoCapture 읽기 전용', tone: 'blue' },
+          { badge: 'BUFFER', title: 'Bounded Queue', sub: 'queue.Queue(maxsize)', tone: 'amber' },
+          { badge: 'THREAD 2', title: 'Consumer 스레드', sub: '전처리 · 결함 검출', tone: 'violet' },
+          { badge: 'RESULT', title: '지연·드롭 최소화', sub: 'stream_stats.json', tone: 'green' },
+        ], { boxH: 118, gap: 48 }),
+        boxH: 214,
       });
       A(d2, 'up', 0.18, { dur: 0.4 });
 
@@ -339,8 +351,14 @@
       codeNavSlide(el, A, {
         kicker: 'PART 2 · CH.04 CODE & NOTEBOOKS',
         heading: 'Ch.04 <span class="ha">코드 &amp; 노트북</span> 바로가기',
-        flowDiagram: `flowchart LR
-  S1["01 Sobel/Canny"] --> S2["02 모폴로지"] --> S3["03 Contour BBox"] --> S4["04 VideoCapture"] --> P1["L2 결함 ROI"] --> A1["L3 멀티스레드 큐"]`,
+        flowSteps: [
+          { badge: 'L1', title: '01 Sobel/Canny', tone: 'blue' },
+          { badge: 'L1', title: '02 모폴로지', tone: 'blue' },
+          { badge: 'L1', title: '03 Contour BBox', tone: 'blue' },
+          { badge: 'L1', title: '04 VideoCapture', tone: 'blue' },
+          { badge: 'L2', title: '결함 ROI 추출', tone: 'green' },
+          { badge: 'L3', title: '멀티스레드 큐', tone: 'violet' },
+        ],
         docPath: 'docs/ch04_edge_contour_video.md',
         readmePath: 'chapters/ch04_edge_contour_video/README.md',
         vizHref: 'viz/ch04_edge_contour_video.html',

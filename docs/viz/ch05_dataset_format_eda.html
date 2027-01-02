@@ -21,8 +21,8 @@
     .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
     .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
     .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
-    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; overflow-x: auto; text-align: center; }
-    .diag svg { max-width: 100%; height: auto; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
     .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
@@ -41,12 +41,41 @@
     <section class="kpi-grid" aria-label="핵심 요약 지표"><div class="kpi"><div class="k-label">Pascal VOC</div><div class="k-val">xmin, ymin, xmax, ymax</div><div class="k-sub">이미지당 XML 1개 (픽셀 좌표)</div></div><div class="kpi"><div class="k-label">COCO JSON</div><div class="k-val">x, y, width, height</div><div class="k-sub">단일 JSON 통합 (픽셀 좌표)</div></div><div class="kpi"><div class="k-label">YOLO TXT</div><div class="k-val">cx, cy, w, h ∈ [0,1]</div><div class="k-sub">이미지당 TXT 1개 (정규화)</div></div><div class="kpi"><div class="k-label">EDA 진단 항목</div><div class="k-val">4대 결함 자동 탐지</div><div class="k-sub">불균형·누락·초소형·범위이탈</div></div></section>
     <section class="card">
       <h2>처리 흐름 다이어그램</h2>
-      <div class="diag"><pre class="mermaid" style="margin:0;background:transparent">flowchart LR
-  A[&quot;Pascal VOC XML&quot;] --&gt; N[&quot;공통 픽셀 박스 (x, y, w, h)&quot;]
-  B[&quot;COCO JSON&quot;] --&gt; N
-  N --&gt; C[&quot;YOLO TXT (cx, cy, w, h 정규화) + data.yaml&quot;]
-  B --&gt; D[&quot;EDA 자동 검증기&quot;]
-  D --&gt; E[&quot;불균형 · 누락 라벨 · 초소형 · 범위 이탈 리포트&quot;]</pre></div>
+      <div class="diag"><svg viewBox="0 0 1080 318" role="img" aria-label="Ch.05 VOC 및 COCO 포맷 변환과 EDA 검증 흐름 다이어그램">
+  <defs><marker id="v5-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+  <!-- Left Inputs -->
+  <rect x="20" y="34" width="234" height="86" rx="14" fill="#3d151b" stroke="#f87171" stroke-width="2.2"/>
+  <text x="137" y="65" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#fef2f2">Pascal VOC XML</text>
+  <text x="137" y="94" dy="0.35em" text-anchor="middle" font-size="13" font-weight="600" fill="#fecaca">(xmin, ymin, xmax, ymax)</text>
+
+  <rect x="20" y="176" width="234" height="86" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="137" y="207" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#eff6ff">COCO JSON</text>
+  <text x="137" y="236" dy="0.35em" text-anchor="middle" font-size="13" font-weight="600" fill="#bfdbfe">images · annotations · categories</text>
+
+  <!-- Converge to Common Box -->
+  <path d="M 256 77 C 304 77, 294 110, 344 110" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v5-arr)"/>
+  <path d="M 256 219 C 304 219, 294 134, 344 134" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v5-arr)"/>
+  <rect x="352" y="62" width="268" height="92" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+  <text x="486" y="95" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#f5f3ff">공통 픽셀 박스</text>
+  <text x="486" y="126" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ddd6fe">(x, y, w, h) + 경계 Clip</text>
+  <line x1="622" y1="108" x2="676" y2="108" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v5-arr)"/>
+
+  <!-- Output 1: YOLO -->
+  <rect x="684" y="62" width="376" height="92" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+  <text x="872" y="95" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#ecfdf5">YOLO TXT + data.yaml</text>
+  <text x="872" y="126" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">정규화 (cx, cy, w, h) ∈ [0, 1] · 0-indexed</text>
+
+  <!-- COCO -> EDA Branch -->
+  <path d="M 256 238 L 344 238" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v5-arr)"/>
+  <rect x="352" y="196" width="268" height="86" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="486" y="227" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#fef3c7">EDA 자동 검증기</text>
+  <text x="486" y="256" dy="0.35em" text-anchor="middle" font-size="13" font-weight="600" fill="#fde68a">dataset_eda_validator.py</text>
+  <line x1="622" y1="239" x2="676" y2="239" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v5-arr)"/>
+
+  <rect x="684" y="196" width="376" height="86" rx="14" fill="#172240" stroke="#94a3b8" stroke-width="2.2"/>
+  <text x="872" y="227" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#f8fafc">4대 결함 리포트 (JSON)</text>
+  <text x="872" y="256" dy="0.35em" text-anchor="middle" font-size="13" font-weight="600" fill="#cbd5e1">불균형 · 누락 라벨 · 초소형 · 범위 이탈</text>
+</svg></div>
     </section>
     <section class="card">
       <h2>핵심 비교표</h2>
@@ -59,19 +88,5 @@
       <div class="links"><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L1_intro/01_voc_xml_parse.ipynb" target="_blank" rel="noopener noreferrer">📓 01 VOC 파싱 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L1_intro/02_coco_json_explore.ipynb" target="_blank" rel="noopener noreferrer">📓 02 COCO 탐색 (.ipynb) ↗</a><a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L1_intro/03_yolo_txt_format.ipynb" target="_blank" rel="noopener noreferrer">📓 03 YOLO 포맷 (.ipynb) ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L2_practice/coco_to_yolo_converter.py" target="_blank" rel="noopener noreferrer">🛠️ COCO→YOLO 변환 CLI ↗</a><a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/chapters/ch05_dataset_format_eda/L2_practice/dataset_eda_validator.py" target="_blank" rel="noopener noreferrer">🛠️ 데이터셋 EDA 검증기 ↗</a><a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_cv_preprocessing/blob/main/docs/ch05_dataset_format_eda.md" target="_blank" rel="noopener noreferrer">📖 Ch.05 교안 ↗</a></div>
     </section>
   </main>
-  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: false, theme: 'dark', flowchart: { curve: 'basis' } });
-    const renderWhenVisible = () => {
-      if (document.documentElement.clientWidth > 0 && document.documentElement.clientHeight > 0) {
-        mermaid.run({ querySelector: '.mermaid' }).catch(() => {});
-        return true;
-      }
-      return false;
-    };
-    if (!renderWhenVisible()) {
-      new ResizeObserver((_, obs) => { if (renderWhenVisible()) obs.disconnect(); }).observe(document.documentElement);
-    }
-  </script>
 </body>
 </html>

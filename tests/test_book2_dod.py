@@ -213,6 +213,14 @@ def test_web_ppt_pages_and_code_links() -> None:
                 broken_local.append(f"{html_file.relative_to(REPO_ROOT)} -> {target}")
     assert not broken_local, "Broken local links in docs/*.html:\n" + "\n".join(broken_local)
 
+    # Ensure Web PPT & viz pages use pure SVG diagrams (zero Mermaid foreignObject clipping)
+    for html_file in [*sorted(DOCS_DIR.glob("*.html")), *sorted((DOCS_DIR / "viz").glob("*.html"))]:
+        txt = html_file.read_text(encoding="utf-8")
+        assert "pre class=\"mermaid\"" not in txt, f"Legacy Mermaid block left in {html_file}"
+        assert "<foreignObject" not in txt, f"foreignObject found in {html_file}"
+        if html_file.parent.name == "viz":
+            assert "<svg " in txt and "</svg>" in txt, f"Missing inline SVG diagram in {html_file}"
+
 
 def test_all_chapter_scripts_execute_cleanly() -> None:
     """모든 L1_intro / L2_practice / L3_advanced 스크립트가 Exit Code 0으로 실행되는지 검증합니다."""

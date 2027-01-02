@@ -12,19 +12,6 @@
 </head>
 <body>
   <main id="deck" aria-label="Book 2 이미지 전처리 메인 강의 슬라이드"></main>
-  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: false, theme: 'default', flowchart: { curve: 'basis' } });
-    window.renderSlideMermaid = (slideEl) => {
-      const nodes = [...slideEl.querySelectorAll('pre.mermaid:not([data-processed="true"])')];
-      if (!nodes.length) return;
-      const dark = slideEl.classList.contains('theme-night') || slideEl.classList.contains('theme-ink');
-      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', flowchart: { curve: 'basis' } });
-      mermaid.run({ nodes }).catch(() => {});
-    };
-    const active = document.querySelector('.slide.on');
-    if (active) window.renderSlideMermaid(active);
-  </script>
   <script src="engine.js"></script>
   <script src="ui.js"></script>
   <script src="slides/00_manifest.js"></script>
