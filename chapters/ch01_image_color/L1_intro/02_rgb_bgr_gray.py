@@ -11,6 +11,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -36,9 +37,10 @@ if img_bgr is None:
 img_rgb = bgr_to_rgb(img_bgr)
 b_ch, g_ch, r_ch = cv2.split(img_bgr)
 
-# BT.601 가중치 기반 수동 Grayscale 변환
+# BT.601 가중치 기반 수동 Grayscale 변환 (사람 눈의 민감도에 따라 G 가중치가 가장 큼)
 gray_cv = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
 gray_manual = np.round(0.114 * b_ch + 0.587 * g_ch + 0.299 * r_ch).astype(np.uint8)
+# uint8 뺄셈 언더플로를 막기 위해 부호 있는 int16으로 변환한 뒤 최대 오차를 계산합니다.
 max_diff = int(np.max(np.abs(gray_cv.astype(np.int16) - gray_manual.astype(np.int16))))
 print(f"Grayscale 최대 픽셀 오차 (cv2 vs BT.601 수동): {max_diff}")
 

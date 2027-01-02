@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -32,16 +33,16 @@ if img is None:
 h, w = img.shape[:2]
 
 # %%
-# 1) 평행 이동 (tx=+60, ty=+35)
+# 1) 평행 이동 (tx=+60, ty=+35): warpAffine은 float32 2x3 변환 행렬을 사용합니다.
 m_translate = np.float32([[1, 0, 60], [0, 1, 35]])
 translated = cv2.warpAffine(img, m_translate, (w, h), borderValue=(40, 40, 40))
 
-# 2) 중심 기준 회전(+22도) 및 스케일(0.85)
+# 2) 중심 기준 회전(+22도, 양수는 반시계 방향) 및 스케일(0.85)
 center = (w / 2.0, h / 2.0)
 m_rotate = cv2.getRotationMatrix2D(center, angle=22.0, scale=0.85)
 rotated = cv2.warpAffine(img, m_rotate, (w, h), borderValue=(40, 40, 40))
 
-# 3) 3점 대응 기반 전단(Shear) 변환
+# 3) 3점 대응 기반 전단(Shear) 변환: 평행선은 유지하면서 기울기만 변형합니다.
 src_pts = np.float32([[80, 70], [w - 80, 70], [80, h - 70]])
 dst_pts = np.float32([[110, 85], [w - 60, 105], [55, h - 65]])
 m_shear = cv2.getAffineTransform(src_pts, dst_pts)

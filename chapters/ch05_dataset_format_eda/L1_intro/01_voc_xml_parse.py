@@ -12,6 +12,7 @@ from pathlib import Path
 
 import cv2
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -30,6 +31,7 @@ filename = root.findtext("filename", default="")
 width = int(root.findtext("size/width", default="0"))
 height = int(root.findtext("size/height", default="0"))
 
+# Pascal VOC는 <object>/<bndbox> 아래 픽셀 단위 좌상단·우하단(xyxy) 좌표를 저장합니다.
 boxes: list[list[int]] = []
 labels: list[str] = []
 for obj in root.findall("object"):

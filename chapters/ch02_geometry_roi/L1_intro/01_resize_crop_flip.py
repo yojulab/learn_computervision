@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -33,16 +34,17 @@ h, w = img.shape[:2]
 print(f"원본 크기: w={w}, h={h}")
 
 # %%
-# 축소 후 다시 확대하여 보간법별 계단 현상/선명도 차이 비교
+# 축소(INTER_AREA 권장) 후 다시 확대하여 보간법별 계단 현상/선명도 차이 비교
+# OpenCV의 dsize 인자는 (가로 width, 세로 height) 순서로 넘겨야 합니다.
 small = cv2.resize(img, (128, 96), interpolation=cv2.INTER_AREA)
 up_nearest = cv2.resize(small, (w, h), interpolation=cv2.INTER_NEAREST)
 up_linear = cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
 up_cubic = cv2.resize(small, (w, h), interpolation=cv2.INTER_CUBIC)
 
-# NumPy 슬라이싱은 [y1:y2, x1:x2] 순서
+# NumPy 슬라이싱은 [y1:y2, x1:x2] 순서이며, .copy()로 원본과 메모리를 분리합니다.
 roi = img[130:220, 140:230].copy()
-flip_h = cv2.flip(img, 1)  # 좌우 반전
-flip_v = cv2.flip(img, 0)  # 상하 반전
+flip_h = cv2.flip(img, 1)  # flipCode=1: 좌우 반전
+flip_v = cv2.flip(img, 0)  # flipCode=0: 상하 반전
 
 # %%
 # 보간법 비교는 Red cap 경계 영역 확대본으로 시각화

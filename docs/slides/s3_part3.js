@@ -9,7 +9,7 @@
     theme: 'ink',
     dots: true,
     title: 'Part 3 · 데이터셋 포맷·EDA & 증강 파이프라인 (Ch.05~06)',
-    notes: 'Part 3에서는 객체탐지 3대 어노테이션 포맷을 자유롭게 변환하고 라벨 결함을 EDA로 잡은 뒤, Albumentations로 BBox가 밀리지 않는 증강 텐서를 만듭니다.',
+    notes: 'Part 3에서는 객체탐지 3대 어노테이션 포맷을 자유롭게 변환하고 라벨 결함을 EDA로 잡은 뒤, AlbumentationsX로 BBox가 밀리지 않는 증강 텐서를 만듭니다.',
     build(el, A) {
       partDividerSlide(el, A, {
         kicker: 'PART 3 · CH.05 ~ CH.06',
@@ -22,7 +22,7 @@
           { badge: '01', title: '3대 라벨 입력', sub: 'VOC · COCO · YOLO', tone: 'slate' },
           { badge: '02', title: 'Ch.05 포맷 통합', sub: '변환 + data.yaml', tone: 'blue' },
           { badge: '03', title: '4대 결함 EDA', sub: '불균형·누락·이탈 점검', tone: 'red' },
-          { badge: '04', title: 'Ch.06 동기화 증강', sub: 'Albumentations + BBox', tone: 'violet' },
+          { badge: '04', title: 'Ch.06 동기화 증강', sub: 'AlbumentationsX + BBox', tone: 'violet' },
           { badge: '05', title: '정규화 · 텐서 변환', sub: 'ImageNet · NCHW', tone: 'amber' },
           { badge: '06', title: '시드 재현성 감사', sub: 'SHA-256 · 학습 투입', tone: 'green' },
         ],
@@ -218,7 +218,7 @@
     part: 'p3',
     chap: 'Ch.06 개념 & 도식 (1/4)',
     theme: 'white',
-    title: 'Ch.06 · 정규화 텐서 변환 & Albumentations BBox 동기화 증강',
+    title: 'Ch.06 · 정규화 텐서 변환 & AlbumentationsX BBox 동기화 증강',
     notes: '원본 uint8 BGR 이미지를 PyTorch 표준 NCHW float32 텐서로 바꾸는 과정과 기하 증강 시 BBox를 동시 변환해야 하는 이유를 도식으로 설명합니다.',
     build(el, A) {
       const T = title(el, 'PART 3 · CH.06 AUGMENTATION PIPELINE', '박스가 밀리지 않는 <span class="hv">동기화 증강</span> &amp; 텐서 변환', { y: 48 });
@@ -239,9 +239,9 @@
       A(d1, 'up', 0.08, { dur: 0.4 });
 
       const svgCard = card(el, { x: 100, y: 492, w: 1720, h: 344, pad: 22 });
-      svgCard.innerHTML = `<div class="h4" style="margin-bottom:8px">2. 이미지와 BBox 동기화 증강 (Albumentations)</div>
+      svgCard.innerHTML = `<div class="h4" style="margin-bottom:8px">2. 이미지와 BBox 동기화 증강 (AlbumentationsX)</div>
         <div class="svg-diagram-wrap" style="height:265px">
-          <svg viewBox="0 0 1560 230" role="img" aria-label="기하 증강 시 BBox 미동기화 실패 vs Albumentations 동기화 성공 비교 도식">
+          <svg viewBox="0 0 1560 230" role="img" aria-label="기하 증강 시 BBox 미동기화 실패 vs AlbumentationsX 동기화 성공 비교 도식">
             <rect x="20" y="15" width="460" height="200" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
             <text x="250" y="46" text-anchor="middle" font-size="18" font-weight="800" fill="#0F1B3D">원본 이미지 + 정답 박스</text>
             <rect x="90" y="72" width="120" height="100" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
@@ -255,7 +255,7 @@
             <text x="780" y="198" text-anchor="middle" font-size="15" font-weight="700" fill="#B91C1C">정답 박스가 허공에 남음!</text>
 
             <rect x="1080" y="15" width="460" height="200" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="2"/>
-            <text x="1310" y="46" text-anchor="middle" font-size="18" font-weight="800" fill="#065F46">올바른 예 (Albumentations)</text>
+            <text x="1310" y="46" text-anchor="middle" font-size="18" font-weight="800" fill="#065F46">올바른 예 (AlbumentationsX)</text>
             <rect x="1350" y="72" width="120" height="100" rx="8" fill="#D5F2E6" stroke="#0B8A5F" stroke-width="3"/>
             <circle cx="1410" cy="122" r="24" fill="#EF4444"/>
             <text x="1310" y="198" text-anchor="middle" font-size="15" font-weight="700" fill="#065F46">박스 자동 이동 + min_visibility 필터!</text>
@@ -285,7 +285,7 @@
             <thead><tr><th scope="col">구분</th><th scope="col">대표 변환</th><th scope="col">BBox 변화</th><th scope="col">주의할 점</th></tr></thead>
             <tbody>
               <tr><th scope="row">광학 증강</th><td>밝기·대비·블러·색조</td><td>변화 없음</td><td>과하면 원본 색상 의미 손상</td></tr>
-              <tr><th scope="row">기하 증강</th><td>좌우반전·회전·아핀</td><td><b>좌표 재계산!</b></td><td>Albumentations <code>bbox_params</code> 필수</td></tr>
+              <tr><th scope="row">기하 증강</th><td>좌우반전·회전·아핀</td><td><b>좌표 재계산!</b></td><td>AlbumentationsX <code>bbox_params</code> 필수</td></tr>
               <tr><th scope="row">잘림 방어</th><td><code>min_visibility=0.3</code></td><td>작은 박스 제거</td><td>화면 밖으로 잘려 나간 라벨 자동 삭제</td></tr>
             </tbody>
           </table>
@@ -324,7 +324,7 @@
         href: 'viz/ch06_augmentation_pipeline.html',
         iframeTitle: 'Ch.06 데이터 증강 파이프라인 시각화',
         bullets: [
-          '• <b>Albumentations 2.x 호환:</b> <code>HorizontalFlip</code>, <code>RandomBrightnessContrast</code>, <code>Affine</code>, <code>GaussianBlur</code> 최신 API 사용.',
+          '• <b>AlbumentationsX 호환:</b> <code>HorizontalFlip</code>, <code>RandomBrightnessContrast(brightness_range=...)</code>, <code>Affine</code>, <code>GaussianBlur(blur_range=...)</code> 최신 API 사용.',
           '• <b>원클릭 E2E 실행기:</b> 원본 → CLAHE/블러 정제 → 증강 → 비교 리포트 그리드를 한 번에 저장합니다.',
           '• <b>시드 재현성 감사:</b> 팀원이 같은 결과로 디버깅할 수 있도록 <code>seed</code> 고정과 박스 유효성을 JSON으로 증명합니다.',
         ],
@@ -349,7 +349,7 @@
         heading: 'Ch.06 <span class="hv">코드 &amp; 노트북</span> 바로가기',
         flowSteps: [
           { badge: 'L1', title: '01 정규화·텐서', tone: 'blue' },
-          { badge: 'L1', title: '02 Albumentations', tone: 'blue' },
+          { badge: 'L1', title: '02 AlbumentationsX', tone: 'blue' },
           { badge: 'L2', title: 'BBox 동기화 증강', tone: 'green' },
           { badge: 'L2', title: 'E2E 전처리 실행기', tone: 'green' },
           { badge: 'L3', title: '결정론적 감사', tone: 'violet' },
@@ -359,7 +359,7 @@
         vizHref: 'viz/ch06_augmentation_pipeline.html',
         files: [
           { level: 'L1 입문', title: '01_normalization_tensor', desc: 'Min-Max, ImageNet Mean/Std 정규화 및 NCHW 텐서 왕복 검증', output: 'normalization_compare.png', links: [['ipynb', '.ipynb', 'chapters/ch06_augmentation_pipeline/L1_intro/01_normalization_tensor.ipynb'], ['py', '.py', 'chapters/ch06_augmentation_pipeline/L1_intro/01_normalization_tensor.py']] },
-          { level: 'L1 입문', title: '02_albumentations_basic', desc: 'Albumentations 2.x 기하·광학 증강 개별 적용 시각화', output: 'albumentations_basic.png', links: [['ipynb', '.ipynb', 'chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.ipynb'], ['py', '.py', 'chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.py']] },
+          { level: 'L1 입문', title: '02_albumentations_basic', desc: 'AlbumentationsX 기하·광학 증강 개별 적용 시각화', output: 'albumentations_basic.png', links: [['ipynb', '.ipynb', 'chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.ipynb'], ['py', '.py', 'chapters/ch06_augmentation_pipeline/L1_intro/02_albumentations_basic.py']] },
           { level: 'L2 실무', title: 'bbox_sync_augmentor', desc: 'COCO bbox 동기화 및 min_visibility=0.3 필터 증강 파이프라인', output: 'bbox_sync_aug.png', links: [['l2', '.py', 'chapters/ch06_augmentation_pipeline/L2_practice/bbox_sync_augmentor.py']] },
           { level: 'L2 실무', title: 'e2e_preprocess_runner', desc: '원본 정제 → 증강 → 시각화 리포트 그리드 원클릭 실행기', output: 'e2e_report_grid.png', links: [['l2', '.py', 'chapters/ch06_augmentation_pipeline/L2_practice/e2e_preprocess_runner.py']] },
           { level: 'L3 심화', title: 'deterministic_aug_audit', desc: 'seed 고정 SHA-256 재현성 & 바운딩박스 경계 유효성 감사 JSON', output: 'aug_audit_report.json', links: [['l3', '.py', 'chapters/ch06_augmentation_pipeline/L3_advanced/deterministic_aug_audit.py']] },

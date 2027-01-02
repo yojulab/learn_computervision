@@ -12,7 +12,7 @@
     chap: '강사 소개 & 과정 안내',
     theme: 'paper',
     title: "Let's AX. — 오상훈 대표 프로필 & 초급자 수강 가이드",
-    notes: '강사 소개와 함께 Python 기초만 알고 있어도 OpenCV·Albumentations 전처리를 차근차근 따라올 수 있도록 설계된 과정 구성을 안내합니다.',
+    notes: '강사 소개와 함께 Python 기초만 알고 있어도 OpenCV·AlbumentationsX 전처리를 차근차근 따라올 수 있도록 설계된 과정 구성을 안내합니다.',
     build(el, A) {
       const T = title(el, "LET'S AX. · ORIENTATION", '오상훈 대표 <span class="hb">프로필 &amp; 초급자 수강 가이드</span>', { y: 44 });
       A(T.t, 'up', 0, { dur: 0.4 });
@@ -112,7 +112,7 @@
           { badge: '원칙 1', title: 'BGR → RGB 확인', sub: '시각화·모델 입력 전 필수', tone: 'blue' },
           { badge: '원칙 2', title: 'Headless 파일 저장', sub: 'imshow 없이 PNG 출력', tone: 'green' },
           { badge: '원칙 3', title: '원본 보존 · 그리드 비교', sub: 'samples/ · output/ 분리', tone: 'amber' },
-          { badge: '원칙 4', title: '이미지–BBox 동기화', sub: 'Albumentations 동시 변환', tone: 'violet' },
+          { badge: '원칙 4', title: '이미지–BBox 동기화', sub: 'AlbumentationsX 동시 변환', tone: 'violet' },
         ], { boxH: 112, gap: 60 }),
         boxH: 192,
       });
@@ -128,7 +128,7 @@
             <tr><th scope="row">1. BGR ↔ RGB</th><td>OpenCV 이미지를 Matplotlib에 그대로 띄워 파랗게 보임</td><td>화면 저장·모델 입력 전 항상 RGB 변환 확인</td><td>Ch.01 · Ch.06</td></tr>
             <tr><th scope="row">2. Headless 실행</th><td>Docker/Colab에서 <code>cv2.imshow()</code> 호출로 멈춤</td><td><code>output/</code> 폴더에 비교 그리드 PNG로 저장</td><td>전 챕터 공통</td></tr>
             <tr><th scope="row">3. 원본 보존</th><td>전처리 결과를 원본 파일 위에 덮어써서 복구 불가</td><td><code>data/samples/</code>(읽기 전용)와 <code>output/</code> 분리</td><td>전 챕터 공통</td></tr>
-            <tr><th scope="row">4. BBox 동기화</th><td>이미지만 회전·반전해 정답 박스가 허공에 남음</td><td>Albumentations로 이미지와 박스 좌표 동시 변환</td><td>Ch.05 · Ch.06</td></tr>
+            <tr><th scope="row">4. BBox 동기화</th><td>이미지만 회전·반전해 정답 박스가 허공에 남음</td><td>AlbumentationsX로 이미지와 박스 좌표 동시 변환</td><td>Ch.05 · Ch.06</td></tr>
           </tbody>
         </table>
       </div>`;

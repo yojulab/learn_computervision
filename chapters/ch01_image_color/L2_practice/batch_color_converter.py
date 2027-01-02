@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+# 스크립트 위치 기준 3단계 상위(저장소 루트)를 모듈 검색 경로에 추가합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -25,7 +26,10 @@ CONVERSIONS: dict[str, int] = {
 
 def convert_directory(in_dir: Path, out_dir: Path, spaces: list[str]) -> list[tuple[str, str, str]]:
     """디렉터리 내 PNG/JPG 이미지를 지정된 색 공간으로 일괄 변환하고 요약 통계를 반환합니다."""
-    image_paths = sorted(p for p in in_dir.iterdir() if p.suffix.lower() in {".png", ".jpg", ".jpeg"})
+    # 확장자를 소문자로 통일해 .PNG / .JPG 등 대문자 파일도 누락 없이 수집합니다.
+    image_paths = sorted(
+        p for p in in_dir.iterdir() if p.suffix.lower() in {".png", ".jpg", ".jpeg"}
+    )
     if not image_paths:
         raise FileNotFoundError(f"변환할 이미지가 없습니다: {in_dir}")
 

@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+# 스크립트 기준 3단계 상위(저장소 루트)를 sys.path에 추가해 shared 모듈을 임포트합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -20,6 +21,8 @@ from shared.viz_utils import save_comparison_grid, save_image
 
 def order_quad_points(pts: np.ndarray) -> np.ndarray:
     """임의 순서의 4꼭짓점을 (TL, TR, BR, BL) 시계 방향으로 정렬합니다."""
+    # x+y가 가장 작은 점이 좌상단(TL), 가장 큰 점이 우하단(BR)이며
+    # y-x가 가장 작은 점이 우상단(TR), 가장 큰 점이 좌하단(BL)입니다.
     rect = np.zeros((4, 2), dtype=np.float32)
     sums = pts.sum(axis=1)
     diffs = np.diff(pts, axis=1).ravel()
@@ -95,9 +98,14 @@ def main() -> None:
     overlay = img_bgr.copy()
     cv2.polylines(overlay, [order_quad_points(corners).astype(np.int32)], True, (0, 220, 120), 3)
 
+    # det(H)가 0에 가깝지 않은지 출력해 정상적인 원근 변환인지 점검합니다.
     grid_path = save_comparison_grid(
         images=[img_bgr, overlay, rectified],
-        titles=["Original Tilted", "Detected Quad", f"Rectified {rectified.shape[1]}x{rectified.shape[0]}"],
+        titles=[
+            "Original Tilted",
+            "Detected Quad",
+            f"Rectified {rectified.shape[1]}x{rectified.shape[0]}",
+        ],
         out_path=args.out_dir / f"{img_path.stem}_rectify_grid.png",
         suptitle="Ch02 L2: Gauge Perspective Rectifier",
         cols=3,

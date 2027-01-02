@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -30,7 +31,7 @@ gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
 blurred = cv2.GaussianBlur(gray, (5, 5), 1.2)
 
 # %%
-# Sobel X/Y 및 크기(magnitude) 계산
+# Sobel X/Y 및 크기(magnitude): 음수 미분값 손실을 막기 위해 CV_64F로 계산합니다.
 sobel_x = cv2.Sobel(blurred, cv2.CV_64F, 1, 0, ksize=3)
 sobel_y = cv2.Sobel(blurred, cv2.CV_64F, 0, 1, ksize=3)
 sobel_mag = cv2.magnitude(sobel_x, sobel_y)
@@ -43,7 +44,7 @@ scharr_mag = cv2.magnitude(scharr_x, scharr_y)
 scharr_u8 = np.clip(scharr_mag / max(scharr_mag.max(), 1e-6) * 255.0, 0, 255).astype(np.uint8)
 
 # %%
-# Canny 다중 임계값 비교 (자동 중앙값 기반 임계값 포함)
+# Canny 다중 임계값 비교 (영상 중앙값의 0.66배/1.33배를 쓰는 자동 임계값 포함)
 canny_tight = cv2.Canny(blurred, 80, 180)
 canny_loose = cv2.Canny(blurred, 30, 100)
 

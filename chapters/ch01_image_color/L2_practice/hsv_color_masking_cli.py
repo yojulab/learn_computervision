@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+# 스크립트 위치 기준 3단계 상위(저장소 루트)를 모듈 검색 경로에 추가합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -28,11 +29,13 @@ COLOR_RANGES: dict[str, list[tuple[tuple[int, int, int], tuple[int, int, int]]]]
 
 def build_color_mask(img_bgr: np.ndarray, color: str, morph_kernel: int = 5) -> np.ndarray:
     """지정 색상의 HSV 이진 마스크를 생성하고 모폴로지 정제를 수행합니다."""
+    # 조명 변화에 강하도록 BGR -> HSV 변환 후 색상(H) 범위로 픽셀을 걸러냅니다.
     hsv = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2HSV)
     mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
     for lower, upper in COLOR_RANGES[color]:
         mask = cv2.bitwise_or(mask, cv2.inRange(hsv, np.array(lower), np.array(upper)))
 
+    # 열기(OPEN)로 작은 점 잡음을 제거하고 닫기(CLOSE)로 마스크 내부 구멍을 메웁니다.
     if morph_kernel >= 3:
         k = morph_kernel if morph_kernel % 2 == 1 else morph_kernel + 1
         kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))

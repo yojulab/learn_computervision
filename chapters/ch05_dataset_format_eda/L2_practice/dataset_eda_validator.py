@@ -7,6 +7,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+# 스크립트 기준 3단계 상위(저장소 루트)를 sys.path에 추가해 shared 모듈을 임포트합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -43,8 +44,11 @@ def validate_coco_dataset(
         x, y, bw, bh = [float(v) for v in ann["bbox"]]
         area = bw * bh
 
+        # 면적이 임계값 미만인 초소형 박스와 이미지 경계 밖으로 나간 이탈 박스를 탐지합니다.
         if area < tiny_area_threshold or bw <= 0 or bh <= 0:
-            tiny_boxes.append({"ann_id": ann_id, "image_id": img_id, "bbox": [x, y, bw, bh], "area": area})
+            tiny_boxes.append(
+                {"ann_id": ann_id, "image_id": img_id, "bbox": [x, y, bw, bh], "area": area}
+            )
         if x < 0 or y < 0 or (x + bw) > img_w or (y + bh) > img_h:
             out_of_bounds.append(
                 {
@@ -55,8 +59,11 @@ def validate_coco_dataset(
                 }
             )
 
+    # 라벨이 하나도 없는 이미지는 배경 전용 데이터인지 누락 오류인지 반드시 점검해야 합니다.
     missing_label_images = [
-        str(info["file_name"]) for img_id, info in sorted(img_map.items()) if anns_per_image[img_id] == 0
+        str(info["file_name"])
+        for img_id, info in sorted(img_map.items())
+        if anns_per_image[img_id] == 0
     ]
 
     counts = list(class_counts.values())
@@ -87,7 +94,8 @@ def main() -> None:
     print(f"[EDA] imbalance_ratio    = {report['imbalance_ratio_max_min']}")
     print(f"[EDA] missing_labels     = {report['missing_label_images']}")
     print(f"[EDA] tiny_boxes         = {len(report['tiny_boxes'])}")  # type: ignore[arg-type]
-    print(f"[EDA] out_of_bounds      = {len(report['out_of_bounds_boxes'])}")  # type: ignore[arg-type]
+    oob_count = len(report["out_of_bounds_boxes"])  # type: ignore[arg-type]
+    print(f"[EDA] out_of_bounds      = {oob_count}")
     print(f"[done] 리포트 저장: {report_path}")
 
 

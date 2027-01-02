@@ -1,11 +1,11 @@
 # 이미지 전처리 & 컴퓨터 비전 기초 (`learn_cv_preprocessing`)
 
 > **AI 엔지니어 취업 준비생 대상 실전 강의 실습 저장소 & 교안 · GitHub Pages 웹 PPT**  
-> 영상 구조·색공간 → 기하 변환·ROI → 히스토그램·필터링·이진화 → 엣지·컨투어·비디오 스트림 → 데이터셋 포맷·EDA → Albumentations 증강 파이프라인까지 **단일 저장소 완주 구조**로 구성했습니다.
+> 영상 구조·색공간 → 기하 변환·ROI → 히스토그램·필터링·이진화 → 엣지·컨투어·비디오 스트림 → 데이터셋 포맷·EDA → AlbumentationsX 증강 파이프라인까지 **단일 저장소 완주 구조**로 구성했습니다.
 
 - **웹 PPT (GitHub Pages)**: [홈 포털](https://yojulab.github.io/learn_cv_preprocessing/) · [프롤로그 (4장)](https://yojulab.github.io/learn_cv_preprocessing/prologue.html) · [메인 강의 (32장)](https://yojulab.github.io/learn_cv_preprocessing/lecture.html) · [발표자 창](https://yojulab.github.io/learn_cv_preprocessing/presenter.html)
 - **도메인 컨텍스트**: 스마트 제조 부품 외관 검사(`part_lowlight.png`), 기울어진 설비 계기판 보정(`tilted_gauge.png`), 저조도 공정 CCTV 프레임 정제(`conveyor_3s.mp4`)
-- **주요 기술 스택**: OpenCV (`opencv-python-headless`) · NumPy · Albumentations · Matplotlib · PyYAML · Jupytext · Ruff · Pytest
+- **주요 기술 스택**: OpenCV (`opencv-python-headless`) · NumPy · AlbumentationsX (`pip install albumentationsx`, `import albumentations as A`) · Matplotlib · PyYAML · Jupytext · Ruff · Pytest
 - **이전 저장소 자산**: 재편 이전 챕터·공유 유틸리티·샘플 데이터는 [`etc/README.md`](./etc/README.md)에 안전하게 아카이브했습니다.
 
 ---

@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     A["batch_parts/*.png"] --> B["CLAHE + 경량 블러 정제"]
-    B --> C["Albumentations 증강"]
+    B --> C["AlbumentationsX 증강"]
     C --> D["비교 그리드 및 JSON 리포트"]
 ```
 

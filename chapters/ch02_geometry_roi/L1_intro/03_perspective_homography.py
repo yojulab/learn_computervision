@@ -12,6 +12,7 @@ import json
 import sys
 from pathlib import Path
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -36,14 +37,22 @@ if img is None:
 src_pts = np.array(meta["corners_tl_tr_br_bl"], dtype=np.float32)
 
 # %%
-# 원본 위에 4꼭짓점 다각형 시각화
+# 원본 위에 4꼭짓점 다각형 시각화 (polylines는 int32 좌표를 기대합니다)
 annotated = img.copy()
-cv2.polylines(annotated, [src_pts.astype(np.int32)], isClosed=True, color=(0, 220, 120), thickness=3)
+cv2.polylines(
+    annotated,
+    [src_pts.astype(np.int32)],
+    isClosed=True,
+    color=(0, 220, 120),
+    thickness=3,
+)
 labels = ["TL", "TR", "BR", "BL"]
 for pt, label in zip(src_pts, labels):
     px, py = int(pt[0]), int(pt[1])
     cv2.circle(annotated, (px, py), 7, (0, 100, 255), -1)
-    cv2.putText(annotated, label, (px + 8, py - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 2)
+    cv2.putText(
+        annotated, label, (px + 8, py - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 2
+    )
 
 # 출력 크기 결정 (표준 계기판 종횡비 유지)
 out_w, out_h = 360, 260
@@ -52,6 +61,7 @@ dst_pts = np.array(
     dtype=np.float32,
 )
 
+# 4점 대응으로 3x3 호모그래피 행렬을 구하고 원근 왜곡을 정면 사각형으로 폅니다.
 h_mat = cv2.getPerspectiveTransform(src_pts, dst_pts)
 rectified = cv2.warpPerspective(img, h_mat, (out_w, out_h), flags=cv2.INTER_LINEAR)
 

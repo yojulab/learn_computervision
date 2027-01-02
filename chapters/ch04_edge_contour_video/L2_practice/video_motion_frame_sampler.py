@@ -9,6 +9,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+# 스크립트 기준 3단계 상위(저장소 루트)를 sys.path에 추가해 shared 모듈을 임포트합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -40,6 +41,7 @@ def sample_motion_keyframes(
             ret, frame = cap.read()
             if not ret:
                 break
+            # 블러 처리된 그레이스케일 프레임 간 절대 차분으로 움직임 픽셀 비율을 구합니다.
             gray = cv2.GaussianBlur(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), (5, 5), 0)
             if prev_gray is None:
                 motion_ratio = 1.0  # 첫 프레임은 기준 키프레임으로 저장

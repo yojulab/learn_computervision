@@ -11,6 +11,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -31,11 +32,14 @@ img_bgr = cv2.imread(str(SAMPLES_DIR / "part_lowlight.png"), cv2.IMREAD_COLOR)
 if img_bgr is None:
     raise FileNotFoundError("part_lowlight.png 이미지를 읽을 수 없습니다.")
 gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+# 이진화 전 5x5 가우시안 블러로 미세 잡음을 줄이면 경계선이 훨씬 깔끔하게 분리됩니다.
 blur = cv2.GaussianBlur(gray, (5, 5), 0)
 
 # %%
+# Otsu는 히스토그램 분산이 최소가 되는 최적 임계값을 자동으로 찾아줍니다.
 _, th_fixed = cv2.threshold(blur, 127, 255, cv2.THRESH_BINARY)
 otsu_val, th_otsu = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+# Adaptive 이진화는 blockSize(홀수) 주변 평균/가중평균에서 C를 뺀 값을 지역 임계값으로 씁니다.
 th_adapt_mean = cv2.adaptiveThreshold(
     blur, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, blockSize=21, C=6
 )

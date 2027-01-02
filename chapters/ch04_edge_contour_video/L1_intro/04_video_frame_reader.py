@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -23,6 +24,7 @@ from shared.viz_utils import save_comparison_grid  # noqa: E402
 # %%
 samples_dir = ensure_samples()
 video_path = samples_dir / "conveyor_3s.mp4"
+# VideoCapture 객체는 반드시 try/finally에서 cap.release()로 파일 핸들을 해제해야 합니다.
 cap = cv2.VideoCapture(str(video_path))
 if not cap.isOpened():
     raise RuntimeError(f"비디오 열기 실패: {video_path}")

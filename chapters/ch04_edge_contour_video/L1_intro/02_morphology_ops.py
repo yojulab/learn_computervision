@@ -11,6 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -37,9 +38,11 @@ binary = cv2.adaptiveThreshold(
 )
 
 # %%
+# 구조 요소(커널): 사각형은 직선 경계, 타원은 둥근 결함·노이즈 정리에 유리합니다.
 kernel_rect = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
 kernel_ellipse = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
 
+# 침식(erode)·팽창(dilate)·열기(점 잡음 제거)·닫기(빈틈 채우기)·그래디언트(윤곽 추출)
 eroded = cv2.erode(binary, kernel_rect, iterations=1)
 dilated = cv2.dilate(binary, kernel_rect, iterations=1)
 opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel_rect)

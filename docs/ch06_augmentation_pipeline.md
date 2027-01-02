@@ -1,9 +1,9 @@
-# Chapter 06 교안: 정규화·데이터 증강(Albumentations) 파이프라인
+# Chapter 06 교안: 정규화·데이터 증강(AlbumentationsX) 파이프라인
 
 ## 1. 학습 목표
 
 - OpenCV `(H, W, C) uint8` 이미지를 모델 입력 표준인 `(N, C, H, W) float32` 텐서로 변환하고 역정규화로 손실을 검증한다.
-- Albumentations 2.x 호환 API로 이미지 증강 파이프라인을 구성하고 바운딩박스 동기화(`min_visibility`)를 적용한다.
+- AlbumentationsX (`pip install albumentationsx`, 임포트는 기존과 동일하게 `import albumentations as A`) 호환 API로 이미지 증강 파이프라인을 구성하고 바운딩박스 동기화(`min_visibility`)를 적용한다.
 - `Raw -> Clean -> Augment` E2E 배치 러너와 시드 재현성·경계 유효성 감사 JSON을 통해 MLOps 신뢰성을 확보한다.
 
 ## 2. E2E 전처리 및 감사 흐름
@@ -11,27 +11,27 @@
 ```mermaid
 flowchart LR
     R["원본 이미지 (BGR)"] --> C["CLAHE 정제"]
-    C --> A["Albumentations 증강"]
+    C --> A["AlbumentationsX 증강"]
     A --> B["BBox 동기화 및 필터"]
     B --> N["RGB 정규화 및 NCHW 텐서"]
     B --> U["SHA-256 시드 재현성 감사"]
 ```
 
-## 3. Albumentations 2.x 주요 API 매핑
+## 3. AlbumentationsX 주요 API 매핑
 
 | 변환 역할 | 사용 API | 비고 |
 | :--- | :--- | :--- |
 | 좌우 반전 | `A.HorizontalFlip(p=0.5)` | 이미지와 BBox 자동 동기화 |
-| 밝기·대비 | `A.RandomBrightnessContrast(...)` | 조명 편차 대응 |
+| 밝기·대비 | `A.RandomBrightnessContrast(brightness_range=(-0.2, 0.2), contrast_range=(-0.2, 0.2), p=...)` | 조명 편차 대응 |
 | 아핀 변환 | `A.Affine(scale=..., translate_percent=..., rotate=...)` | 구 `ShiftScaleRotate` 대체 |
-| 회전 | `A.Rotate(limit=10, p=0.7)` | 경량 회전 증강 |
-| 블러 | `A.GaussianBlur(blur_limit=(3, 5))` | 초점 흔들림 모사 |
-| 박스 파라미터 | `A.BboxParams(format="coco", min_visibility=0.3)` | 잘린 박스 자동 제거 |
+| 회전 | `A.Rotate(angle_range=(-10, 10), p=0.7)` | 경량 회전 증강 |
+| 블러 | `A.GaussianBlur(blur_range=(3, 5))` | 초점 흔들림 모사 |
+| 박스 파라미터 | `A.BboxParams(coord_format="coco", min_visibility=0.3)` | 잘린 박스 자동 제거 |
 
 ## 4. 재현성 감사 기준 (`deterministic_aug_audit.py`)
 
 - 동일 시드(`42`, `77`, `123`)로 2회 실행한 결과 이미지의 SHA-256 해시와 바운딩박스 좌표가 100% 일치해야 합니다.
-- Albumentations 2.x 내부 난수 상태까지 고정하기 위해 `set_seed(seed)`와 `pipeline.set_random_seed(seed)`를 함께 호출합니다.
+- AlbumentationsX 내부 난수 상태까지 고정하기 위해 `set_seed(seed)`와 `pipeline.set_random_seed(seed)`(또는 `A.Compose(..., seed=seed)`)를 함께 호출합니다.
 - 모든 생존 바운딩박스는 이미지 경계 `[0, width] x [0, height]` 안에 있어야 하며 `width > 0, height > 0`을 만족해야 합니다.
 
 ## 5. 실습 파일 안내

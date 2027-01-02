@@ -2,7 +2,7 @@
 
 > 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch06_augmentation_pipeline.md](../../../docs/ch06_augmentation_pipeline.md)
 
-OpenCV BGR 배열을 모델 입력 텐서 `(N, C, H, W) float32`로 변환하는 과정과 Albumentations 2.x 호환 기본 증강을 익힙니다.
+OpenCV BGR 배열을 모델 입력 텐서 `(N, C, H, W) float32`로 변환하는 과정과 AlbumentationsX 호환 기본 증강을 익힙니다.
 
 ## 변환 흐름
 

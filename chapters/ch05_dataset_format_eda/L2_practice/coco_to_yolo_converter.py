@@ -9,6 +9,7 @@ from pathlib import Path
 
 import yaml
 
+# 스크립트 기준 3단계 상위(저장소 루트)를 sys.path에 추가해 shared 모듈을 임포트합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -26,6 +27,7 @@ def convert_coco_to_yolo(
     labels_dir = out_root / "labels"
     labels_dir.mkdir(parents=True, exist_ok=True)
 
+    # YOLO 클래스 ID는 반드시 0부터 연속된 정수여야 하므로 정렬 후 재매핑합니다.
     categories = sorted(coco["categories"], key=lambda c: int(c["id"]))
     cat_id_to_yolo_idx = {int(c["id"]): idx for idx, c in enumerate(categories)}
     class_names = [str(c["name"]) for c in categories]
@@ -80,7 +82,8 @@ def convert_coco_to_yolo(
         "names": {i: name for i, name in enumerate(class_names)},
     }
     yaml_path = out_root / "data.yaml"
-    yaml_path.write_text(yaml.safe_dump(data_yaml, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    yaml_text = yaml.safe_dump(data_yaml, sort_keys=False, allow_unicode=True)
+    yaml_path.write_text(yaml_text, encoding="utf-8")
 
     return {
         "num_images": len(img_map),

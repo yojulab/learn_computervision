@@ -11,6 +11,7 @@ from pathlib import Path
 
 import cv2
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -43,6 +44,7 @@ for line in label_path.read_text(encoding="utf-8").splitlines():
     parts = line.strip().split()
     if len(parts) != 5:
         continue
+    # YOLO 라벨은 0~1로 정규화된 (cx, cy, w, h)이므로 이미지 너비·높이를 곱해 복원합니다.
     cls_id = int(parts[0])
     cx, cy, bw, bh = [float(v) for v in parts[1:]]
     x1 = (cx - bw / 2.0) * img_w

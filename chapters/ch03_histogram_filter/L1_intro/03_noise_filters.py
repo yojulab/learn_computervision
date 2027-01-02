@@ -11,6 +11,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -49,11 +50,12 @@ if clean is None:
     raise FileNotFoundError("part_lowlight.png 이미지를 읽을 수 없습니다.")
 
 # %%
-# Salt & Pepper 노이즈 테스트 (Median 필터가 강점)
+# Salt & Pepper 노이즈 테스트 (점 노이즈는 중앙값 기반 Median 필터가 가장 강합니다)
 sp_noisy = add_salt_pepper(clean, prob=0.04)
 sp_mean = cv2.blur(sp_noisy, (5, 5))
 sp_gauss = cv2.GaussianBlur(sp_noisy, (5, 5), sigmaX=1.2)
 sp_median = cv2.medianBlur(sp_noisy, 5)
+# Bilateral 필터는 거리(sigmaSpace)와 색 차이(sigmaColor)를 함께 고려해 경계선을 보존합니다.
 sp_bilat = cv2.bilateralFilter(sp_noisy, d=7, sigmaColor=65, sigmaSpace=65)
 
 print("=== Salt & Pepper Noise (p=0.04) PSNR ===")

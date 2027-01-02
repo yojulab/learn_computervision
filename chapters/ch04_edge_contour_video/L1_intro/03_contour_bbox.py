@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -33,6 +34,7 @@ kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
 closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
 
 # %%
+# RETR_EXTERNAL로 최외곽 윤곽선만 추출하고, CHAIN_APPROX_SIMPLE로 꼭짓점을 압축 저장합니다.
 contours, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 img_contours = img_bgr.copy()
 cv2.drawContours(img_contours, contours, -1, (0, 220, 255), 2)
@@ -47,6 +49,7 @@ for idx, cnt in enumerate(sorted(contours, key=cv2.contourArea, reverse=True)):
     if not (min_area <= area <= max_area):
         continue
     x, y, w, h = cv2.boundingRect(cnt)
+    # 원형도(Circularity): 4π·면적 / 둘레^2 — 완전한 원일수록 1.0에 가까워집니다.
     perimeter = cv2.arcLength(cnt, True)
     circularity = (4.0 * np.pi * area / (perimeter**2)) if perimeter > 0 else 0.0
     boxes.append([x, y, x + w, y + h])

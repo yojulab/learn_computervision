@@ -9,6 +9,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+# 스크립트 기준 3단계 상위(저장소 루트)를 sys.path에 추가해 shared 모듈을 임포트합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -29,14 +30,16 @@ def extract_defect_rois(
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     enhanced = clahe.apply(gray)
 
-    # 배경 대비 어두운 결함을 강조하기 위한 Blackhat 모폴로지
+    # 배경 대비 어두운 결함을 강조하기 위한 Blackhat 모폴로지(닫기 결과 - 원본)
     bh_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))
     blackhat = cv2.morphologyEx(enhanced, cv2.MORPH_BLACKHAT, bh_kernel)
     _, thresh = cv2.threshold(blackhat, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
 
+    # 닫기로 끊어진 결함 조각을 잇고, 열기로 3x3 미만의 미세 잡음을 제거합니다.
     close_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
     cleaned = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, close_kernel)
-    cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3)))
+    open_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+    cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_OPEN, open_kernel)
 
     contours, _ = cv2.findContours(cleaned, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     max_area = float(h * w) * max_area_ratio

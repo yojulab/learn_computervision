@@ -11,6 +11,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -24,8 +25,10 @@ from shared.viz_utils import save_comparison_grid
 
 def apply_clahe_lab(img_bgr, clip_limit: float = 2.0, tile_grid: tuple[int, int] = (8, 8)):
     """컬러 색조를 보존하면서 LAB L 채널에만 CLAHE를 적용합니다."""
+    # RGB 각 채널에 평활화를 따로 적용하면 색이 틀어지므로 명도(L) 채널만 보정합니다.
     lab = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2LAB)
     l_ch, a_ch, b_ch = cv2.split(lab)
+    # clipLimit은 대비 증폭 상한(노이즈 폭주 방지), tileGridSize는 국소 영역 분할 격자입니다.
     clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=tile_grid)
     l_eq = clahe.apply(l_ch)
     return cv2.cvtColor(cv2.merge([l_eq, a_ch, b_ch]), cv2.COLOR_LAB2BGR)

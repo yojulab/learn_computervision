@@ -29,7 +29,7 @@
             <tr><th scope="row">어둡고 반사 노이즈가 심함</th><td><b>LAB CLAHE + Bilateral</b></td><td>명도(L)만 국소 보정하고 엣지를 살리며 잡음 완화</td><td>${codeLinkPill('l2', 'lowlight_denoiser', 'chapters/ch03_histogram_filter/L2_practice/lowlight_denoiser.py')}</td></tr>
             <tr><th scope="row">스크래치 결함만 따고 싶음</th><td><b>모폴로지 + Contour</b></td><td>잔 잡음을 지우고 면적 조건으로 결함 ROI만 크롭</td><td>${codeLinkPill('l2', 'defect_roi_extractor', 'chapters/ch04_edge_contour_video/L2_practice/defect_roi_extractor.py')}</td></tr>
             <tr><th scope="row">COCO를 YOLO로 학습해야 함</th><td><b>좌표 변환 + EDA 진단</b></td><td><code>cx,cy,w,h</code> 정규화와 누락·이탈 박스 사전 차단</td><td>${codeLinkPill('l2', 'coco_to_yolo', 'chapters/ch05_dataset_format_eda/L2_practice/coco_to_yolo_converter.py')}</td></tr>
-            <tr><th scope="row">증강했더니 박스가 엉뚱한 곳에 감</th><td><b>Albumentations 동기화</b></td><td>이미지·BBox 동시 변환 및 <code>min_visibility</code> 필터</td><td>${codeLinkPill('l2', 'bbox_sync_aug', 'chapters/ch06_augmentation_pipeline/L2_practice/bbox_sync_augmentor.py')}</td></tr>
+            <tr><th scope="row">증강했더니 박스가 엉뚱한 곳에 감</th><td><b>AlbumentationsX 동기화</b></td><td>이미지·BBox 동시 변환 및 <code>min_visibility</code> 필터</td><td>${codeLinkPill('l2', 'bbox_sync_aug', 'chapters/ch06_augmentation_pipeline/L2_practice/bbox_sync_augmentor.py')}</td></tr>
           </tbody>
         </table>
       </div>`;

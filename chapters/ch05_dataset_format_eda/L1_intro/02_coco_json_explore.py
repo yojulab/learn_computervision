@@ -13,6 +13,7 @@ from pathlib import Path
 
 import cv2
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -26,12 +27,14 @@ samples_dir = ensure_samples()
 coco_path = samples_dir / "annotations" / "coco_instances.json"
 coco = json.loads(coco_path.read_text(encoding="utf-8"))
 
+# COCO 포맷은 category_id / image_id 외래 키로 세 테이블을 조인하는 구조입니다.
 cat_map = {int(c["id"]): str(c["name"]) for c in coco["categories"]}
 img_map = {int(im["id"]): im for im in coco["images"]}
 
 cat_counts = Counter(cat_map.get(int(a["category_id"]), "unknown") for a in coco["annotations"])
 print(
-    f"[COCO] images={len(img_map)}, categories={len(cat_map)}, annotations={len(coco['annotations'])}"
+    f"[COCO] images={len(img_map)}, categories={len(cat_map)}, "
+    f"annotations={len(coco['annotations'])}"
 )
 for name, cnt in sorted(cat_counts.items()):
     print(f"  - {name:10s}: {cnt}")
@@ -45,6 +48,7 @@ labels: list[str] = []
 for ann in coco["annotations"]:
     if int(ann["image_id"]) != target_img_id:
         continue
+    # COCO의 [x, y, width, height] 픽셀 좌표를 시각화용 [x1, y1, x2, y2]로 변환합니다.
     x, y, bw, bh = [float(v) for v in ann["bbox"]]
     boxes.append([x, y, x + bw, y + bh])
     labels.append(cat_map.get(int(ann["category_id"]), "unknown"))

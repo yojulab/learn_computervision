@@ -11,6 +11,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 현재 위치에서 위로 올라가며 shared/ 폴더가 있는 저장소 루트를 찾아 sys.path에 추가합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -23,10 +24,12 @@ from shared.config import OUTPUT_DIR, SAMPLES_DIR, ensure_samples
 from shared.viz_utils import save_comparison_grid, save_image
 
 
+# 샘플 데이터 존재를 보장하고, 결과 비교 이미지를 저장할 출력 폴더를 만듭니다.
 ensure_samples()
 out_dir = OUTPUT_DIR / "ch01_image_color" / "01_read_write_shape"
 out_dir.mkdir(parents=True, exist_ok=True)
 
+# IMREAD_COLOR -> (H, W, 3) uint8 BGR 배열, IMREAD_GRAYSCALE -> (H, W) uint8 1채널 배열
 src_path = SAMPLES_DIR / "part_lowlight.png"
 img_bgr = cv2.imread(str(src_path), cv2.IMREAD_COLOR)
 if img_bgr is None:
@@ -61,7 +64,9 @@ jpg_path = out_dir / "copy_q50.jpg"
 cv2.imwrite(str(jpg_path), img_bgr, [cv2.IMWRITE_JPEG_QUALITY, 50])
 img_jpg = cv2.imread(str(jpg_path), cv2.IMREAD_COLOR)
 
+# MSE(평균제곱오차)를 계산하기 위해 uint8을 float32로 변환해야 언더플로를 피합니다.
 mse = float(np.mean((img_bgr.astype(np.float32) - img_jpg.astype(np.float32)) ** 2))
+# PSNR(dB): 원본과 압축 결과의 품질 지표로, 값이 높을수록 손실이 적습니다.
 psnr = float("inf") if mse == 0.0 else float(10.0 * np.log10((255.0**2) / mse))
 print(f"PNG 크기: {png_path.stat().st_size:,} bytes")
 print(f"JPG(Q=50) 크기: {jpg_path.stat().st_size:,} bytes | PSNR={psnr:.2f} dB")

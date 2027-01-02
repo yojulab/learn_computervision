@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -36,9 +37,10 @@ if img_bgr is None:
 gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
 
 # %%
-# uint8 오버플로우(랩어라운드) vs OpenCV 포화 연산(Saturation)
-overflow_bright = (gray + np.uint8(80))
+# uint8 오버플로우(255를 넘으면 0부터 다시 도는 현상) vs OpenCV 포화 연산(255로 고정)
+overflow_bright = gray + np.uint8(80)
 safe_bright = cv2.add(gray, 80)
+# convertScaleAbs: alpha(대비 배율) * pixel + beta(밝기 오프셋) 후 uint8로 포화 변환
 contrast_alpha = cv2.convertScaleAbs(gray, alpha=1.35, beta=15)
 
 print(
@@ -48,7 +50,12 @@ print(
 
 grid_path = save_comparison_grid(
     images=[gray, overflow_bright, safe_bright, contrast_alpha],
-    titles=["Original Gray", "uint8 Overflow (+80)", "cv2.add Saturate (+80)", "alpha=1.35, beta=15"],
+    titles=[
+        "Original Gray",
+        "uint8 Overflow (+80)",
+        "cv2.add Saturate (+80)",
+        "alpha=1.35, beta=15",
+    ],
     out_path=out_dir / "comparison_brightness.png",
     suptitle="Ch03-01: Brightness Saturation vs uint8 Overflow",
     cols=4,

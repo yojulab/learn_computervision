@@ -23,6 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /workspace
 COPY requirements.txt /workspace/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir "torch>=2.16.0" --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r /workspace/requirements.txt
 
 COPY . /workspace

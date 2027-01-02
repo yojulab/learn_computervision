@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+# 스크립트 기준 3단계 상위(저장소 루트)를 sys.path에 추가해 shared 모듈을 임포트합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -19,11 +20,13 @@ if str(REPO_ROOT) not in sys.path:
 from shared.config import OUTPUT_DIR, ensure_samples  # noqa: E402
 from shared.viz_utils import save_comparison_grid  # noqa: E402
 
+# Producer가 Consumer에게 스트림 종료를 안전하게 알리기 위한 고유 센티널 객체입니다.
 _SENTINEL: object = object()
 
 
 def run_producer_consumer_reader(video_path: Path, max_queue_size: int = 8) -> dict[str, object]:
     """I/O 스레드(Producer)와 전처리 스레드(Consumer)를 분리해 비디오를 처리합니다."""
+    # maxsize를 제한해 Consumer가 느려도 메모리가 무한정 커지지 않게 백프레셔를 겁니다.
     frame_queue: queue.Queue[object] = queue.Queue(maxsize=max_queue_size)
     stats = {
         "produced": 0,

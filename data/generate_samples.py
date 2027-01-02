@@ -28,18 +28,22 @@ def _make_part_image(
     seed: int = 42, size: tuple[int, int] = (480, 640), lowlight: bool = True
 ) -> np.ndarray:
     """스마트 제조 부품 외관 + 색상 마커 + 표면 결함을 합성합니다."""
+    # 시드 고정 난수 생성기로 항상 동일한 질감의 합성 이미지를 만듭니다.
     rng = np.random.default_rng(seed)
     h, w = size
-    # 브러시드 메탈 배경
+    # 브러시드 메탈 배경: (H, W, 3) float32로 연산해 오버플로를 방지합니다.
     base = np.full((h, w, 3), 135, dtype=np.float32)
     noise = rng.normal(0, 6.0, (h, w, 1)).astype(np.float32)
     base += noise
 
-    # 불균일 조명 그라디언트 + 스페큘러 반사
+    # 불균일 조명 그라디언트 + 스페큘러 반사(가우시안 하이라이트)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     if lowlight:
         illum = 0.42 + 0.52 * (xx / w) * (1.0 - 0.35 * (yy / h))
-        glare = 95.0 * np.exp(-(((xx - w * 0.72) ** 2) + ((yy - h * 0.28) ** 2)) / (2.0 * (75.0**2)))
+        glare = 95.0 * np.exp(
+            -(((xx - w * 0.72) ** 2) + ((yy - h * 0.28) ** 2)) / (2.0 * (75.0**2))
+        )
+        # 최종 저장용 이미지 규격인 [0, 255] uint8로 클리핑 및 형변환합니다.
         img = np.clip(base * illum[:, :, None] + glare[:, :, None], 0, 255).astype(np.uint8)
     else:
         img = np.clip(base, 0, 255).astype(np.uint8)
@@ -77,7 +81,11 @@ def _make_tilted_gauge(size: tuple[int, int] = (480, 640)) -> tuple[np.ndarray, 
     cv2.putText(doc, "OK: 4.2", (236, 138), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (20, 120, 20), 2)
     cv2.putText(doc, "BAR", (255, 175), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (40, 40, 40), 2)
 
-    src = np.array([[0, 0], [doc_w - 1, 0], [doc_w - 1, doc_h - 1], [0, doc_h - 1]], dtype=np.float32)
+    # 정면 계기판의 4꼭짓점(src)을 기울어진 사다리꼴 좌표(dst)로 투영하는 호모그래피 계산
+    src = np.array(
+        [[0, 0], [doc_w - 1, 0], [doc_w - 1, doc_h - 1], [0, doc_h - 1]],
+        dtype=np.float32,
+    )
     dst = np.array([[135, 85], [515, 120], [560, 395], [95, 365]], dtype=np.float32)
     mat = cv2.getPerspectiveTransform(src, dst)
     warped = cv2.warpPerspective(doc, mat, (w, h), borderValue=(48, 52, 58))
@@ -86,6 +94,7 @@ def _make_tilted_gauge(size: tuple[int, int] = (480, 640)) -> tuple[np.ndarray, 
 
 def _make_conveyor_video(out_path: Path, fps: int = 15, seconds: int = 3) -> None:
     """3초짜리 합성 컨베이어 벨트 동영상(MP4)을 생성합니다."""
+    # mp4v 코덱으로 (320, 240) 해상도, 초당 fps 프레임짜리 동영상을 기록합니다.
     w, h = 320, 240
     total_frames = fps * seconds
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
@@ -109,7 +118,15 @@ def _make_conveyor_video(out_path: Path, fps: int = 15, seconds: int = 3) -> Non
             x2 = int(((idx * 4) + 150) % (w - 44))
             cv2.rectangle(frame, (x1, 90), (x1 + 42, 145), (30, 180, 240), -1)
             cv2.circle(frame, (x2 + 20, 120), 20, (50, 60, 225), -1)
-            cv2.putText(frame, f"F:{idx:02d}", (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (235, 235, 235), 2)
+            cv2.putText(
+                frame,
+                f"F:{idx:02d}",
+                (10, 28),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.65,
+                (235, 235, 235),
+                2,
+            )
             writer.write(frame)
     finally:
         writer.release()
@@ -179,7 +196,14 @@ def _write_annotations(ann_dir: Path) -> None:
             ann_id += 1
     # 진단 테스트용 엣지 케이스 (초소형 박스, 범위 이탈 박스, img 4 누락 라벨)
     annotations.append(
-        {"id": ann_id, "image_id": 3, "category_id": 1, "bbox": [100, 100, 3, 3], "area": 9, "iscrowd": 0}
+        {
+            "id": ann_id,
+            "image_id": 3,
+            "category_id": 1,
+            "bbox": [100, 100, 3, 3],
+            "area": 9,
+            "iscrowd": 0,
+        }
     )
     ann_id += 1
     annotations.append(
@@ -238,7 +262,8 @@ def generate_samples() -> Path:
             {"name": "scratch_area", "xyxy": [320, 255, 465, 340]},
         ],
     }
-    (SAMPLES_DIR / "roi_targets.json").write_text(json.dumps(roi_targets, indent=2), encoding="utf-8")
+    roi_json = json.dumps(roi_targets, indent=2)
+    (SAMPLES_DIR / "roi_targets.json").write_text(roi_json, encoding="utf-8")
 
     _make_conveyor_video(SAMPLES_DIR / "conveyor_3s.mp4", fps=15, seconds=3)
     _write_annotations(SAMPLES_DIR / "annotations")

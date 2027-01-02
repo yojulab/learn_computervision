@@ -7,6 +7,7 @@ import sys
 import time
 from pathlib import Path
 
+# 스크립트 기준 3단계 상위(저장소 루트)를 sys.path에 추가해 shared 모듈을 임포트합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -24,7 +25,10 @@ def benchmark_methods(gray: np.ndarray, repeats: int = 20) -> list[dict[str, obj
     methods = [
         ("Fixed_127", lambda im: cv2.threshold(im, 127, 255, cv2.THRESH_BINARY_INV)[1]),
         ("Otsu", lambda im: cv2.threshold(im, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]),
-        ("Triangle", lambda im: cv2.threshold(im, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_TRIANGLE)[1]),
+        (
+            "Triangle",
+            lambda im: cv2.threshold(im, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_TRIANGLE)[1],
+        ),
         (
             "AdaptMean",
             lambda im: cv2.adaptiveThreshold(
@@ -41,12 +45,13 @@ def benchmark_methods(gray: np.ndarray, repeats: int = 20) -> list[dict[str, obj
 
     results: list[dict[str, object]] = []
     for name, fn in methods:
-        # Warm-up
+        # Warm-up 1회 실행 후 정밀 타이머(perf_counter)로 평균 소요 시간(ms)을 잽니다.
         mask = fn(blur)
         t0 = time.perf_counter()
         for _ in range(repeats):
             mask = fn(blur)
         elapsed_ms = ((time.perf_counter() - t0) / repeats) * 1000.0
+        # 배경(0)을 제외한 연결 요소(connectedComponents - 1) 개수로 파편화 정도를 봅니다.
         fg_ratio = (int(np.count_nonzero(mask)) / mask.size) * 100.0
         n_labels, _ = cv2.connectedComponents(mask)
         results.append(

@@ -15,7 +15,7 @@
       const tag = h('div', 'row abs', el);
       tag.style.cssText = 'left:110px;top:92px;gap:12px;flex-wrap:wrap';
       chip(tag, '3 Parts · 6 Chapters (32 Slides)', { bg: 'rgba(75,227,166,.16)', fg: '#4BE3A6' });
-      chip(tag, 'OpenCV · NumPy · Albumentations', { bg: 'rgba(47,107,255,.22)', fg: '#9DBBFF' });
+      chip(tag, 'OpenCV · NumPy · AlbumentationsX', { bg: 'rgba(47,107,255,.22)', fg: '#9DBBFF' });
       chip(tag, '초급자 맞춤 · 다이어그램 & 표 중심', { bg: 'rgba(124,92,255,.22)', fg: '#C7B8FF' });
       A(tag, 'fade', 0, { dur: 0.4 });
 
@@ -130,7 +130,7 @@
             <tr><th scope="row">Part 2</th><td><b>Ch.03</b> 히스토그램·필터·이진화</td><td>HE vs CLAHE, Gaussian/Median/Bilateral, Otsu</td><td>저조도 부품 노이즈 제거</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch03_histogram_filter.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch03_histogram_filter', true)}</div></td></tr>
             <tr><th scope="row">Part 2</th><td><b>Ch.04</b> 엣지·모폴로지·비디오</td><td>Sobel/Canny, 열기/닫기, Contour, 멀티스레드 큐</td><td>스크래치 ROI · CCTV 리더</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch04_edge_contour_video.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch04_edge_contour_video', true)}</div></td></tr>
             <tr><th scope="row">Part 3</th><td><b>Ch.05</b> 데이터셋 포맷과 EDA</td><td>VOC XML, COCO JSON, YOLO TXT, 결함 진단</td><td>학습 전 불량 라벨 차단</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch05_dataset_format_eda.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch05_dataset_format_eda', true)}</div></td></tr>
-            <tr><th scope="row">Part 3</th><td><b>Ch.06</b> 데이터 증강 파이프라인</td><td>정규화, NCHW 텐서, Albumentations, 시드 감사</td><td>BBox 밀림 없는 증강</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch06_augmentation_pipeline.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch06_augmentation_pipeline', true)}</div></td></tr>
+            <tr><th scope="row">Part 3</th><td><b>Ch.06</b> 데이터 증강 파이프라인</td><td>정규화, NCHW 텐서, AlbumentationsX, 시드 감사</td><td>BBox 밀림 없는 증강</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch06_augmentation_pipeline.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch06_augmentation_pipeline', true)}</div></td></tr>
           </tbody>
         </table>
       </div>

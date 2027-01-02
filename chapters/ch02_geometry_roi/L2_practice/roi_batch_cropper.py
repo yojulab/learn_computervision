@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+# 스크립트 기준 3단계 상위(저장소 루트)를 sys.path에 추가해 shared 모듈을 임포트합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -24,15 +25,18 @@ def letterbox_resize(
     pad_color: tuple[int, int, int] = (114, 114, 114),
 ) -> tuple[np.ndarray, float, tuple[int, int]]:
     """종횡비를 유지하며 target_size(W, H) 캔버스 중앙에 배치하고 패딩을 채웁니다."""
+    # 가로·세로 비율 중 더 작은 배율을 택해 이미지가 찌그러지지 않게 맞춥니다.
     target_w, target_h = target_size
     h, w = img.shape[:2]
     scale = min(target_w / max(w, 1), target_h / max(h, 1))
     new_w = max(1, int(round(w * scale)))
     new_h = max(1, int(round(h * scale)))
 
+    # 축소 시 INTER_AREA, 확대 시 INTER_LINEAR를 써서 화질 손실을 줄입니다.
     interp = cv2.INTER_AREA if scale < 1.0 else cv2.INTER_LINEAR
     resized = cv2.resize(img, (new_w, new_h), interpolation=interp)
 
+    # 남은 여백은 YOLO 등에서 표준으로 쓰는 중립 회색(114, 114, 114)으로 채웁니다.
     canvas = np.full((target_h, target_w, 3), pad_color, dtype=np.uint8)
     pad_x = (target_w - new_w) // 2
     pad_y = (target_h - new_h) // 2

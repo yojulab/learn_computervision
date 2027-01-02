@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+# 스크립트 기준 3단계 상위(저장소 루트)를 sys.path에 추가해 shared 모듈을 임포트합니다.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -32,9 +33,12 @@ def enhance_lowlight(
     bilateral_d: int = 7,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(감마 보정 -> Bilateral 노이즈 제거 -> LAB CLAHE) 단계별 결과를 반환합니다."""
+    # 1) 감마(<1)로 어두운 영역의 신호를 먼저 끌어올린 뒤
     gamma_img = apply_gamma(img_bgr, gamma=gamma)
+    # 2) 에지 보존형 Bilateral 필터로 증폭된 노이즈만 부드럽게 누릅니다.
     denoised = cv2.bilateralFilter(gamma_img, d=bilateral_d, sigmaColor=45, sigmaSpace=45)
 
+    # 3) LAB 명도(L) 채널에만 CLAHE를 적용해 색 왜곡 없이 국소 대비를 개선합니다.
     lab = cv2.cvtColor(denoised, cv2.COLOR_BGR2LAB)
     l_ch, a_ch, b_ch = cv2.split(lab)
     clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=(tile_size, tile_size))

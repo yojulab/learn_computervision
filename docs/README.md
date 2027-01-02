@@ -25,4 +25,4 @@ flowchart LR
 | [ch03_histogram_filter.md](ch03_histogram_filter.md) | Ch.3 | 히스토그램 평활화, 노이즈 필터, Otsu/Adaptive |
 | [ch04_edge_contour_video.md](ch04_edge_contour_video.md) | Ch.4 | 엣지 검출, 모폴로지, 윤곽선, 비디오 스트림 처리 |
 | [ch05_dataset_format_eda.md](ch05_dataset_format_eda.md) | Ch.5 | VOC/COCO/YOLO 어노테이션 규격과 EDA 진단 |
-| [ch06_augmentation_pipeline.md](ch06_augmentation_pipeline.md) | Ch.6 | 정규화, Albumentations, 바운딩박스 동기화 증강 |
+| [ch06_augmentation_pipeline.md](ch06_augmentation_pipeline.md) | Ch.6 | 정규화, AlbumentationsX, 바운딩박스 동기화 증강 |

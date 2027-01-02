@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 저장소 루트를 찾아 sys.path에 추가해 공통 모듈(shared.*)을 임포트합니다.
 _start = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd().resolve()
 REPO_ROOT = next((p for p in (_start, *_start.parents) if (p / "shared").is_dir()), _start)
 if str(REPO_ROOT) not in sys.path:
@@ -53,7 +54,7 @@ for name, ch in [
         f"mean={float(ch.mean()):6.2f}  std={float(ch.std()):6.2f}"
     )
 
-# Hue 채널을 시각적으로 해석하기 쉽게 컬러맵 적용
+# Hue 채널(0~179)을 0~255 범위로 늘린 뒤 컬러맵을 입혀 색상 분포를 한눈에 봅니다.
 h_scaled = (h_ch.astype(np.float32) * (255.0 / 179.0)).astype(np.uint8)
 h_vis = cv2.applyColorMap(h_scaled, cv2.COLORMAP_HSV)
 
